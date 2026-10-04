@@ -4,18 +4,6 @@ TypeScript library for communicating with Hayward OmniLogic pool controllers via
 UDP. Mirrors the architecture of
 [python-omnilogic-local](https://github.com/cryptk/python-omnilogic-local).
 
-## Commands
-
-```bash
-yarn test          # run tests (vitest)
-yarn typecheck     # type check (tsc --noEmit)
-yarn lint          # lint (oxlint)
-yarn fix           # lint with auto-fix
-yarn format        # format (oxfmt)
-yarn format:check  # check formatting
-yarn build         # build (tsdown / rolldown)
-```
-
 ## Architecture
 
 One layer, six folders under `packages/omnilogic-local-sdk/src/` (plus
@@ -78,8 +66,6 @@ state, and `import.ts` imports controller schedules as automations.
   `namespace`, `enum`, constructor parameter properties, or decorators. A hidden
   member is `#private`; anything a subclass uses is plain; a literal-typed field
   is `kind = "filter" as const`.
-- **Every control-flow body has braces.** `oxlint.config.ts` enforces
-  `curly: all`; `yarn fix` adds them.
 - **`types/config.ts` follows the firmware's config writer.** `parseXML` coerces
   element text and attributes alike: integer-looking text becomes `number`,
   lowercase `yes`/`no` becomes `boolean`, everything else (copied strings,

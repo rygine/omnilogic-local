@@ -1,10 +1,10 @@
 ---
 name: omnilogic-local-cli
-description:
+description: >-
   Use when a task needs a Hayward OmniLogic controller on the local network:
   reading its configuration, telemetry, or boards, sending any of its commands,
-  or checking what a command does before sending it, through the
-  omnilogic-local command line.
+  or checking what a command does before sending it, through the omnilogic-local
+  command line.
 ---
 
 # Reaching the controller
