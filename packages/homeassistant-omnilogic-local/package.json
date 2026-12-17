@@ -39,8 +39,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rygine/omnilogic-local-sdk": "^0.0.8",
-    "mqtt": "^5.16.0"
+    "@rygine/omnilogic-local-sdk": "^1.0.0",
+    "mqtt": "^5.18.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
