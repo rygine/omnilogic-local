@@ -1,4 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": [] },
   "include": ["oxlint.config.ts"]
 }
