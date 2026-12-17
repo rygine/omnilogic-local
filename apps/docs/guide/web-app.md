@@ -14,7 +14,7 @@ security. Use it only on your local network.
 
 ## Running on the host
 
-The app needs Node.js 22.18 or later and Yarn 4. From the repository root:
+The app needs Node.js 22.22 or later and Yarn 4. From the repository root:
 
 ```bash
 yarn install
