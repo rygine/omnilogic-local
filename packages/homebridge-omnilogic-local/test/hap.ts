@@ -27,7 +27,7 @@ export const attachment = (
   ),
 ): Attach => ({
   hap,
-  service: service as unknown as Attach["service"],
+  service,
   session,
   log,
   readings,
