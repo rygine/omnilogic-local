@@ -3,6 +3,11 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.0
+
+- Upgraded `fast-xml-parser` to `5.12.1`
+- Upgraded `fast-xml-builder` to `1.3.2`
+
 ## 0.0.8
 
 - Updated `refresh()` to refuse a controller that reports no firmware version
