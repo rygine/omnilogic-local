@@ -542,10 +542,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@homebridge/plugin-ui-utils@npm:^2.2.6":
-  version: 2.2.6
-  resolution: "@homebridge/plugin-ui-utils@npm:2.2.6"
-  checksum: 10/f9471bfdd0e5a733947f19c35786ffcd2b1b0227a5df07ddf787129a133766285966456b6fe7deed341fd050ba054bd334a86af69e53d4d529964fb33dc8b853
+"@homebridge/plugin-ui-utils@npm:^2.3.1":
+  version: 2.3.1
+  resolution: "@homebridge/plugin-ui-utils@npm:2.3.1"
+  checksum: 10/5bc31841ad458219b1c7e55ee9f1abec730ab93bf5aa172a5f2162ef88a661aa1f9a7af8eff7be029b271794fc5ab6b8286b3753eb62aea24aae7b26219f4601
   languageName: node
   linkType: hard
 
@@ -2056,8 +2056,8 @@ __metadata:
   resolution: "@rygine/homebridge-omnilogic-local@workspace:packages/homebridge-omnilogic-local"
   dependencies:
     "@homebridge/hap-nodejs": "npm:^2.3.1"
-    "@homebridge/plugin-ui-utils": "npm:^2.2.6"
-    "@rygine/omnilogic-local-sdk": "npm:^0.0.8"
+    "@homebridge/plugin-ui-utils": "npm:^2.3.1"
+    "@rygine/omnilogic-local-sdk": "npm:^1.0.0"
     "@types/node": "npm:^26.6.12"
     "@vitest/browser-playwright": "npm:^5.1.2"
     "@vitest/coverage-v8": "npm:^5.1.2"

@@ -47,8 +47,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@homebridge/plugin-ui-utils": "^2.2.6",
-    "@rygine/omnilogic-local-sdk": "^0.0.8"
+    "@homebridge/plugin-ui-utils": "^2.3.1",
+    "@rygine/omnilogic-local-sdk": "^1.0.0"
   },
   "devDependencies": {
     "@homebridge/hap-nodejs": "^2.3.1",
@@ -64,6 +64,6 @@
   },
   "engines": {
     "homebridge": "^2.0.0",
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }

@@ -5,7 +5,7 @@ This plugin lets you control your pool equipment in HomeKit.
 ## Requirements
 
 - Homebridge 2
-- Node.js >= 22
+- Node.js >= 22.12
 - Hayward OmniLogic MSP firmware 5.2 (R0502000) or newer
 - Network access to the OmniLogic controller on UDP port 10444
 
