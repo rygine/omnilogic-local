@@ -3,6 +3,11 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.0
+
+- Upgraded `@rygine/omnilogic-local-sdk` to `1.0.0`
+- Upgraded `mqtt` to `5.18.0`
+
 ## 0.0.3
 
 - Upgraded `@rygine/omnilogic-local-sdk` to `0.0.8`

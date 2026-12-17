@@ -1,3 +1,8 @@
+## 1.0.0
+
+- Upgraded `@rygine/omnilogic-local-sdk` to `1.0.0`
+- Upgraded `mqtt` to `5.18.0`
+
 ## 0.0.3
 
 - Upgraded `@rygine/omnilogic-local-sdk` to `0.0.8`
