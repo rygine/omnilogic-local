@@ -78,5 +78,5 @@ sure that all unit tests pass.
 
 ## 🚢 Publishing
 
-The project maintainer decides when to publish updates and publishes them
-manually.
+The project maintainer decides when to publish updates and publishes each
+package by running the Release workflow on GitHub.

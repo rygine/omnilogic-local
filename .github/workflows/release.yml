@@ -1,0 +1,66 @@
+name: Release
+
+# runs only when started by hand; "Use workflow from" picks the branch
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        type: choice
+        required: true
+        options:
+          - omnilogic-local-sdk
+          - omnilogic-local-cli
+          - homebridge-omnilogic-local
+          - homeassistant-omnilogic-local
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing signs in with the workflow's OIDC token, which
+      # also signs the provenance statement
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Enable Corepack (Yarn)
+        run: |
+          npm i -g corepack
+          corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # the web app's component tests run in Chromium through Playwright
+      - name: Install Chromium
+        run:
+          yarn workspace @rygine/omnilogic-web playwright install --with-deps
+          chromium
+
+      - name: Run checks
+        run: yarn ci
+
+      # every installed package carries the registry's signature
+      - name: Verify package signatures
+        run: npm audit signatures
+
+      # prepack builds the package
+      - name: Publish
+        working-directory: packages/${{ inputs.package }}
+        run: npm publish
