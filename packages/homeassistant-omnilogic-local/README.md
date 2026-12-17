@@ -3,11 +3,6 @@
 Home Assistant bridge for local control of Hayward OmniLogic pool controllers
 over MQTT. No internet or cloud login required.
 
-> [!IMPORTANT]
->
-> This software is currently in beta. It may contain bugs or change based on
-> feedback.
-
 ## Features
 
 - Control all of your pool equipment

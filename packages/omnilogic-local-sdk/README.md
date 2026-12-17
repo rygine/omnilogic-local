@@ -3,11 +3,6 @@
 TypeScript SDK for local control of Hayward OmniLogic pool controllers. No
 internet or cloud login required.
 
-> [!IMPORTANT]
->
-> This SDK is currently in beta. It may contain bugs or change based on
-> feedback.
-
 ## Features
 
 - Access to the controller config, system info, and equipment telemetry
