@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@rygine/omnilogic-local-sdk#build"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/homebridge-omnilogic-local/test/**"
+      ]
+    },
+    "test": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@rygine/omnilogic-local-sdk#build"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/homebridge-omnilogic-local/test/**"
+      ]
+    }
+  }
+}
