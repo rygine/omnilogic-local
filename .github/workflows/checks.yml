@@ -1,8 +1,6 @@
 name: Code Quality
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_call:
 
@@ -11,7 +9,7 @@ permissions:
 
 concurrency:
   group: code-quality-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   ci:
