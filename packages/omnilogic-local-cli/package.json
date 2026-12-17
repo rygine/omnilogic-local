@@ -40,7 +40,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rygine/omnilogic-local-sdk": "^0.0.8"
+    "@rygine/omnilogic-local-sdk": "^1.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
