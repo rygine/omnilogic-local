@@ -3,6 +3,12 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.0
+
+- Upgraded `@rygine/omnilogic-local-sdk` to `1.0.0`
+- Upgraded `@homebridge/plugin-ui-utils` to `2.3.1`
+- Changed minimum Node.js version to 22.12.0
+
 ## 0.0.5
 
 - Upgraded `@rygine/omnilogic-local-sdk` to `0.0.8`
