@@ -92,9 +92,7 @@ const filterRpmRange = (config: PumpRanges | undefined): Range | null => {
 };
 
 // the vsp presets in percent, or null without config
-const filterPresets = (
-  config: FilterConfig | undefined,
-): SpeedPresets | null =>
+const filterPresets = (config: FilterConfig | undefined): SpeedPresets | null =>
   config
     ? {
         low: config.vspLowPumpSpeed,

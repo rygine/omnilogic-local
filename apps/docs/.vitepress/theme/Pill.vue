@@ -6,9 +6,7 @@ defineProps<{ label: string; value?: string | number }>();
 <template>
   <span class="pill">
     <span class="label">{{ label }}</span>
-    <span class="value"
-      ><slot>{{ value }}</slot></span
-    >
+    <span class="value"><slot>{{ value }}</slot></span>
   </span>
 </template>
 

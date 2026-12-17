@@ -31,9 +31,6 @@ export type Attach = {
 // push the controller's current values to HomeKit
 export type Handle = { update: () => void };
 
-// hap-nodejs's HAPStatus.SERVICE_COMMUNICATION_FAILURE
-const SERVICE_COMMUNICATION_FAILURE = -70402;
-
 // the accessory's name as HomeKit shows it
 export const label = (a: Attach): string => {
   const name = a.service.getCharacteristic(a.hap.Characteristic.Name).value;
@@ -50,7 +47,7 @@ export const failed = (a: Attach, error: unknown, what = ""): never => {
   a.log.warn(
     `${[label(a), what].filter(Boolean).join(" ")} failed, the tile reverts: ${describe(error)}`,
   );
-  throw new a.hap.HapStatusError(SERVICE_COMMUNICATION_FAILURE);
+  throw new a.hap.HapStatusError(a.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
 };
 
 // wrap a handler in a try/catch that logs on error and reverts the tile

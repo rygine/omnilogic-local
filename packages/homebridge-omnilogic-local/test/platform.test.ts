@@ -93,7 +93,7 @@ describe("OmniLogicPlatform", () => {
 
   it("registers one accessory per configured entry, named by the config", async () => {
     const api = fakeApi();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       config,
       api.api,
@@ -119,7 +119,7 @@ describe("OmniLogicPlatform", () => {
 
   it("registers several accessories on one piece of equipment", async () => {
     const api = fakeApi();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only(
         {
@@ -151,7 +151,7 @@ describe("OmniLogicPlatform", () => {
 
   it("describes every accessory as Unknown", async () => {
     const api = fakeApi();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       config,
       api.api,
@@ -223,7 +223,7 @@ describe("OmniLogicPlatform", () => {
   it("logs the controller and each accessory it sets up", async () => {
     const api = fakeApi();
     const { lines: messages, log } = recordingLog();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       only({
         id: "pump1",
@@ -246,12 +246,7 @@ describe("OmniLogicPlatform", () => {
   it("drops an entry whose equipment is not on the controller", async () => {
     const api = fakeApi();
     const { lines: messages, log } = recordingLog();
-    void new OmniLogicPlatform(
-      log,
-      config,
-      api.api,
-      () => testSession().session,
-    );
+    new OmniLogicPlatform(log, config, api.api, () => testSession().session);
     await api.launch();
     expect(messages).toContain(
       "Gone Light: dropped, light 77 is not on the controller at 127.0.0.1; re-add it on the settings page",
@@ -264,7 +259,7 @@ describe("OmniLogicPlatform", () => {
     const { lines: messages, log } = recordingLog();
     let xml = configXml();
     const t = testSession({ config: () => xml });
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       only({
         id: "theme1",
@@ -290,7 +285,7 @@ describe("OmniLogicPlatform", () => {
 
   it("a theme entry is a Switch named by the config", async () => {
     const api = fakeApi();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only({
         id: "theme1",
@@ -312,7 +307,7 @@ describe("OmniLogicPlatform", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const api = fakeApi();
     const t = testSession();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only({
         id: "heater1",
@@ -341,7 +336,7 @@ describe("OmniLogicPlatform", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const api = fakeApi();
     const t = testSession();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only(
         {
@@ -380,7 +375,7 @@ describe("OmniLogicPlatform", () => {
     const { api } = savedTimer(Date.now() + 5 * 60_000);
     const t = testSession();
     t.telemetry.virtualHeaters[0]!.enable = 1;
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       {
         ...config,
@@ -403,7 +398,7 @@ describe("OmniLogicPlatform", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const { api, saved } = savedTimer(Date.now() + 5 * 60_000);
     const t = testSession();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only(timedHeater),
       api.api,
@@ -419,7 +414,7 @@ describe("OmniLogicPlatform", () => {
   it("drops an entry whose id another entry already uses", async () => {
     const api = fakeApi();
     const { lines: messages, log } = recordingLog();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       only(
         {
@@ -446,7 +441,7 @@ describe("OmniLogicPlatform", () => {
   it("drops a light switch entry with no show to turn on to", async () => {
     const api = fakeApi();
     const { lines: messages, log } = recordingLog();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       only({
         id: "light1",
@@ -596,7 +591,7 @@ describe("OmniLogicPlatform", () => {
       .spyOn(OmniLogic.prototype, "fetchConfig")
       .mockResolvedValue(parseConfig(configXml()));
     const api = fakeApi();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       silentLog,
       only({ id: "air1", type: "airTemp", equipment: 0, name: "Air" }),
       api.api,
@@ -613,7 +608,7 @@ describe("OmniLogicPlatform", () => {
   it("drops a controller block with no host and keeps the rest", async () => {
     const api = fakeApi();
     const { log, lines: messages } = recordingLog();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       { ...config, controllers: [{ port: 10444 }, ...config.controllers] },
       api.api,
@@ -663,7 +658,7 @@ describe("OmniLogicPlatform", () => {
   it("logs that no controller is configured", async () => {
     const api = fakeApi();
     const { log, lines: messages } = recordingLog();
-    void new OmniLogicPlatform(
+    new OmniLogicPlatform(
       log,
       { platform: "OmniLogicLocal" },
       api.api,
@@ -714,7 +709,7 @@ describe("OmniLogicPlatform", () => {
     const { log, lines: messages } = recordingLog();
     const t = testSession({ log });
     t.omni.fetchTelemetry = () => Promise.reject(new Error("timeout"));
-    void new OmniLogicPlatform(log, config, api.api, () => t.session);
+    new OmniLogicPlatform(log, config, api.api, () => t.session);
     await api.launch();
     t.omni.fetchTelemetry = <R extends boolean = false>(_options?: {
       raw?: R;
@@ -783,7 +778,7 @@ describe("OmniLogicPlatform", () => {
     vi.useFakeTimers();
     const api = fakeApi();
     const t = testSession();
-    void new OmniLogicPlatform(silentLog, config, api.api, () => t.session);
+    new OmniLogicPlatform(silentLog, config, api.api, () => t.session);
     await api.launch();
     t.omni.fetchTelemetry = () => Promise.reject(new Error("timeout"));
     // an unforced poll refetches once its telemetry is a second old

@@ -27,7 +27,7 @@ const row = {
   json: JSON.stringify(value),
   readAt: "2026-09-01T00:00:00.000Z",
 };
-const omni = {} as OmniLogic;
+const omni = {} as unknown as OmniLogic;
 
 beforeEach(() => {
   findUnique.mockReset();

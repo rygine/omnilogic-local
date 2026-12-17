@@ -134,6 +134,7 @@ export default defineConfig({
     "default-case-last": "error",
     "func-style": ["error", "expression"],
     "no-control-regex": "off",
+    "no-new": "off",
     "no-unused-vars": "off",
     "typescript/no-unsafe-type-assertion": "off",
     "prefer-const": "error",

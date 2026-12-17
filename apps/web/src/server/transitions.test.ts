@@ -126,7 +126,7 @@ describe("requireSettledLight", () => {
       name: "Pool Lights",
       state: { lightState },
       powerState: POWER[lightState],
-    }) as ColorLogicLightStub;
+    }) as unknown as ColorLogicLightStub;
   type ColorLogicLightStub = Parameters<typeof requireSettledLight>[0];
 
   it("passes a light that is off or on", () => {

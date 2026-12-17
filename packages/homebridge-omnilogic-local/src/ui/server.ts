@@ -32,4 +32,4 @@ class UiServer extends HomebridgePluginUiServer {
   }
 }
 
-void new UiServer();
+new UiServer();
