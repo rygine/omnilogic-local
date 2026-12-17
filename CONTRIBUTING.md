@@ -79,4 +79,5 @@ sure that all unit tests pass.
 ## 🚢 Publishing
 
 The project maintainer decides when to publish updates and publishes each
-package by running the Release workflow on GitHub.
+package by running the Release workflow on GitHub. Once npm shows the new
+version, the GitHub Release workflow creates the package's GitHub release.
