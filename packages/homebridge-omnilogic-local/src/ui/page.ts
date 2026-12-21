@@ -128,15 +128,22 @@ const discoveredLine = (found: Exposable[]) => {
       : new Intl.ListFormat("en-US", { type: "conjunction" }).format(parts);
   return `Discovered ${words}.`;
 };
+// the default of every choice an entry leaves out
+const unsetChoices = (x: Accessory, eq: Exposable) =>
+  Object.fromEntries(
+    CATALOG[x.type].fields
+      .filter((f) => f.control === "select" && x[f.key] === undefined)
+      .map((f) => [f.key, f.default?.(eq)]),
+  );
 // an entry's equipment, type, and settings, leaving out its id and name
-const settingsOf = (x: Accessory) =>
+const settingsOf = (x: Accessory, eq: Exposable) =>
   JSON.stringify(
-    Object.entries(x)
+    Object.entries({ ...unsetChoices(x, eq), ...x })
       .filter(([k]) => k !== "id" && k !== "name")
       .toSorted(([k], [l]) => k.localeCompare(l)),
   );
-const sameAccessory = (a: Accessory, b: Accessory) =>
-  settingsOf(a) === settingsOf(b);
+const sameAccessory = (a: Accessory, b: Accessory, eq: Exposable) =>
+  settingsOf(a, eq) === settingsOf(b, eq);
 
 // a card's icon and the first word of its summary
 const SERVICE_LOOK: Record<Service, [IconKey, string]> = {
@@ -624,7 +631,7 @@ export const mount = async (root: HTMLElement) => {
       const sameName = others.some(
         (a) => a.name.trim().toLowerCase() === name.toLowerCase(),
       );
-      const twin = others.some((a) => sameAccessory(a, entry));
+      const twin = others.some((a) => sameAccessory(a, entry, eq));
       nameInput.classList.toggle("is-invalid", name === "" || sameName);
       nameProblem.textContent = sameName
         ? "Another accessory already has this name."

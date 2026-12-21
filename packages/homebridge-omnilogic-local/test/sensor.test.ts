@@ -38,6 +38,30 @@ describe("temperature sensors", () => {
     expect(read(water, Characteristic.StatusActive)).toBe(false);
   });
 
+  it("shows 0°F while the pump is off when set to, and the reading once it runs", async () => {
+    const t = await readySession();
+    const water = new Service.TemperatureSensor("Pool Water");
+    const handle = attachWaterSensor(attachment(water, t.session), {
+      bodyId: 1,
+      pumpOffTempReading: "zero",
+    });
+    handle.update();
+    expect(read(water, Characteristic.CurrentTemperature)).toBeCloseTo(28.9, 1);
+    t.telemetry.bodiesOfWater[0]!.waterTemp = WATER_TEMP_UNAVAILABLE;
+    await t.session.refresh();
+    handle.update();
+    expect(read(water, Characteristic.CurrentTemperature)).toBeCloseTo(
+      -17.8,
+      1,
+    );
+    expect(read(water, Characteristic.StatusActive)).toBe(false);
+    t.telemetry.bodiesOfWater[0]!.waterTemp = 84;
+    await t.session.refresh();
+    handle.update();
+    expect(read(water, Characteristic.CurrentTemperature)).toBeCloseTo(28.9, 1);
+    expect(read(water, Characteristic.StatusActive)).toBe(true);
+  });
+
   it("a restart with the pump off shows the reading kept from before", async () => {
     const file = join(mkdtempSync(join(tmpdir(), "omni-")), "readings.json");
     const before = new Readings(file);

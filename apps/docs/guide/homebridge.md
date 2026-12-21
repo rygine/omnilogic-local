@@ -110,8 +110,13 @@ is slow.
 - **Current state:** Off while the heater is not running. While it runs, Auto
   shows Cool when the water is above the set point, and Heat otherwise.
 - **Set point:** stays within the heater's range on the controller.
-- **Current temperature:** the water temperature. It keeps its last reading
-  while the pump is off and across a restart.
+- **Current temperature:** the water temperature.
+- **When the pump is off, show:** the last reading or 0°F.
+  - **Last reading:** the default. The thermostat keeps the last temperature it
+    read, also across a restart. If the pump is off the first time the plugin
+    starts, the thermostat shows 32°F until the pump runs.
+  - **0°F:** this can set off automations that use this temperature.
+- **Inactive:** while the heater is off.
 
 #### Switch
 
@@ -247,11 +252,15 @@ For a light in OmniDirect mode.
 
 **Accessory:** Temperature sensor
 
-- **Pump off:** goes inactive and keeps its last reading, also across a restart.
-- **First start:** if the pump is off the first time the plugin starts, shows
-  0°C until the pump runs.
+- **When the pump is off, show:** the last reading or 0°F. The sensor is
+  inactive in HomeKit until there is a new reading.
+  - **Last reading:** the default. The sensor keeps the last temperature it
+    read, also across a restart. If the pump is off the first time the plugin
+    starts, the sensor shows 32°F until the pump runs.
+  - **0°F:** this can set off automations that use this temperature.
 - **Shared pump:** on a pool and spa that share a pump, the spa shows the pool's
-  reading while the pool runs.
+  reading while the pool runs. The pool has no reading while the spa runs, so it
+  shows your choice.
 
 ---
 
@@ -377,6 +386,10 @@ loading an accessory. See [Invalid accessories](#invalid-accessories).
   <tr>
     <td style="vertical-align: top"><code>setPoint</code></td>
     <td>On a heater switch, the set point when the switch turns on, in °F, within the heater's range.</td>
+  </tr>
+  <tr>
+    <td style="vertical-align: top"><code>pumpOffTempReading</code></td>
+    <td>On a heater thermostat or a water temperature sensor, the water temperature it shows while the pump is off. <code>last_reading</code> shows the last reading. This is the default. <code>zero</code> shows 0°F. See <a href="#thermostat">Thermostat</a> and <a href="#water-temperature">Water temperature</a>.</td>
   </tr>
   <tr>
     <td style="vertical-align: top"><code>offAfter</code></td>

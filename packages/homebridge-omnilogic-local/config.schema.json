@@ -126,6 +126,12 @@
                     "enum": [20, 40, 60, 80, 100],
                     "description": "An OmniDirect light's brightness in percent. Unset keeps the light's current brightness."
                   },
+                  "pumpOffTempReading": {
+                    "type": "string",
+                    "title": "When the pump is off, show",
+                    "enum": ["last_reading", "zero"],
+                    "description": "The water temperature a thermostat or a water temperature sensor shows while the pump is off. last_reading shows the last reading and is the default. zero shows 0°F, which can set off automations that use this temperature."
+                  },
                   "offAfter": {
                     "type": "integer",
                     "title": "Automatically turn off in (minutes)",

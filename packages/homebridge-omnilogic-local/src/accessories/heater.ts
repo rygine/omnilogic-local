@@ -6,6 +6,7 @@ import {
   guard,
   heaterTimer,
   sent,
+  tempToShow,
   waterTemp,
   type Attach,
   type Handle,
@@ -15,7 +16,12 @@ import type { AutoOff } from "@/persist";
 
 export const attachHeaterThermostat = (
   a: Attach,
-  opts: { bodyId: number; autoOff?: AutoOff; offAfter?: number },
+  opts: {
+    bodyId: number;
+    pumpOffTempReading?: string;
+    autoOff?: AutoOff;
+    offAfter?: number;
+  },
 ): Handle => {
   const { Characteristic } = a.hap;
   const omni = a.session.omni;
@@ -34,6 +40,7 @@ export const attachHeaterThermostat = (
     Characteristic.TargetTemperature,
   );
   const water = a.service.getCharacteristic(Characteristic.CurrentTemperature);
+  const active = a.service.getCharacteristic(Characteristic.StatusActive);
   const displayUnits = a.service.getCharacteristic(
     Characteristic.TemperatureDisplayUnits,
   );
@@ -70,7 +77,7 @@ export const attachHeaterThermostat = (
     maxValue: toCelsius(range.max),
     minStep: null,
   });
-  // allow readings below 0°C
+  // allow readings below freezing
   water.setProps({ minValue: -40 });
 
   target.onSet(
@@ -117,12 +124,14 @@ export const attachHeaterThermostat = (
   return {
     update: () => {
       // with no flow there is no reading
-      const temp = a.readings.keep(
+      const liveTemp = waterTemp(a, opts.bodyId);
+      const lastTemp = a.readings.keep(
         `water:${String(opts.bodyId)}`,
-        waterTemp(a, opts.bodyId),
+        liveTemp,
       );
-      if (temp !== undefined) {
-        water.updateValue(toCelsius(temp));
+      const shownTemp = tempToShow(liveTemp, lastTemp, opts.pumpOffTempReading);
+      if (shownTemp !== undefined) {
+        water.updateValue(toCelsius(shownTemp));
       }
       displayUnits.updateValue(
         units() === "Standard"
@@ -131,6 +140,7 @@ export const attachHeaterThermostat = (
       );
       const h = heater();
       timer.read(h.enabled);
+      active.updateValue(h.enabled);
       const shown = cools ? modes.find((m) => m.label === h.mode) : undefined;
       target.updateValue(
         h.enabled
@@ -140,7 +150,9 @@ export const attachHeaterThermostat = (
       const running = h.enabled && h.appliances[0]?.isOn === true;
       const cooling =
         shown?.label === "Cool" ||
-        (shown?.label === "Auto" && temp !== undefined && temp > h.setPoint);
+        (shown?.label === "Auto" &&
+          lastTemp !== undefined &&
+          lastTemp > h.setPoint);
       current.updateValue(
         !running
           ? Characteristic.CurrentHeatingCoolingState.OFF

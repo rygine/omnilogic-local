@@ -123,6 +123,10 @@ sensor: the percent's share of the pump's maximum RPM, to the nearest 10.
 | Chemistry Sense and Dispense | pH, ORP, mode, and dispensing                                                     |
 | Light                        | Power state                                                                       |
 
+**Water temperature** is unknown while the filter pump is off, because the
+controller has no reading in this state. A heater left on shows no current
+temperature and stays idle until the pump runs.
+
 ## Settings
 
 Home Assistant lists these entities under **Configuration** on the device's
