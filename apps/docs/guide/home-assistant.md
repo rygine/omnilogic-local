@@ -138,12 +138,12 @@ page, apart from its controls.
 | Filter pump                  | Minimum speed, Maximum speed, Freeze protect speed                  | 0–100%                                                       |
 | Filter pump                  | Priming duration, Cooldown duration                                 | 0–3600 seconds                                               |
 | Filter pump                  | Shared filter timeout, Freeze protect override interval             | 0–86400 seconds                                              |
-| Filter pump                  | Freeze protect temperature                                          | 33–42 °F, in whole degrees                                   |
+| Filter pump                  | Freeze protect temperature                                          | 33–42°F, in whole degrees                                    |
 | Filter pump                  | Freeze protect, Flow monitor, Off during valve change               | on or off                                                    |
 | Heater                       | Cooldown, Extend, Silent mode, Allow low speed                      | on or off                                                    |
 | Heater                       | Low speed                                                           | within the filter pump's minimum and maximum speed           |
 | Heater                       | Solar set point, only with a solar heat source                      | the heater's set point range                                 |
-| Heater                       | Auto-differential                                                   | 2–10 °F, in Fahrenheit only                                  |
+| Heater                       | Auto-differential                                                   | 2–10°F, in Fahrenheit only                                   |
 | Heater                       | An **enabled** switch for each heat source, such as **Gas enabled** | on or off                                                    |
 | Heater                       | A **priority** for each heat source, such as **Gas priority**       | Priority 1 to Priority 5, and Solar First for a solar source |
 | Chemistry Sense and Dispense | pH target                                                           | 7.0–8.0, in steps of 0.1                                     |
@@ -157,9 +157,9 @@ value.
 The controller moves **Solar set point** when it conflicts with the heater's
 mode:
 
-- **Heat:** a solar set point below the heater's set point rises to 1 °F above
+- **Heat:** a solar set point below the heater's set point rises to 1°F above
   it.
-- **Cool:** a solar set point above the heater's set point drops to 1 °F below
+- **Cool:** a solar set point above the heater's set point drops to 1°F below
   it.
 - **Auto:** the solar set point matches the heater's set point.
 
@@ -167,7 +167,7 @@ The controller does this each time either set point or the mode changes.
 
 Home Assistant shows **Freeze protect temperature** and **Solar set point** in
 its own temperature unit. If Home Assistant uses Celsius, a temperature you set
-rounds to the nearest whole °F. For example, 3 °C becomes 2.8 °C.
+rounds to the nearest whole °F. For example, 3°C becomes 2.8°C.
 
 Consult your equipment manuals for more information on these settings.
 

@@ -196,7 +196,7 @@ configuration.
 
 The controller refuses a minimum speed above the maximum speed, a maximum speed
 below the minimum speed, a freeze protect speed above the maximum speed, and a
-freeze protect temperature above 42 °F. For each of these, the setter throws
+freeze protect temperature above 42°F. For each of these, the setter throws
 `OmniValidationError` and sends nothing.
 
 ```typescript
