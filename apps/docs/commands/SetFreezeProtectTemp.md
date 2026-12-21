@@ -2,7 +2,7 @@
 opcode: 141
 area: equipment
 status: verified
-summary: "Sets the freeze-protection temperature threshold, at most 42 °F."
+summary: "Sets the freeze-protection temperature threshold, at most 42°F."
 firmware:
   - R0502000
 models:
@@ -13,7 +13,7 @@ models:
 
 <CommandFacts />
 
-Sets the freeze-protection temperature threshold, at most 42 °F.
+Sets the freeze-protection temperature threshold, at most 42°F.
 
 ## Parameters
 
