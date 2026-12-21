@@ -1,7 +1,7 @@
 {
   "name": "@rygine/homebridge-omnilogic-local",
   "displayName": "OmniLogicLocal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Homebridge plugin for local control of Hayward OmniLogic pool controllers",
   "keywords": [
     "hayward",

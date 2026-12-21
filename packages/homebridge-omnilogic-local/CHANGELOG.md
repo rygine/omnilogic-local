@@ -3,6 +3,19 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.0
+
+- Added a choice to show 0°F on a thermostat or water temperature sensor while
+  the pump is off
+- Changed the thermostat to show as inactive while the heater is off
+- Upgraded `@rygine/omnilogic-local-sdk` to `1.0.1`
+- Fixed a heater's off timer being canceled while the heater was still on
+- Fixed a heater turning on when it was turned off right after being turned on
+- Fixed a pump staying off when it was turned on right after being turned off
+- Fixed the saved water temperatures being lost when the controller's host
+  changes
+- Fixed the settings page discarding an open form when another button is clicked
+
 ## 1.0.0
 
 - Upgraded `@rygine/omnilogic-local-sdk` to `1.0.0`
