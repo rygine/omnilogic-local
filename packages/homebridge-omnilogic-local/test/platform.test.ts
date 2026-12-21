@@ -11,6 +11,7 @@ import {
   OmniLogic,
   parseConfig,
   type Telemetry,
+  WATER_TEMP_UNAVAILABLE,
 } from "@rygine/omnilogic-local-sdk";
 
 import { OmniLogicPlatform } from "@/platform";
@@ -302,6 +303,66 @@ describe("OmniLogicPlatform", () => {
     await api.launch();
     expect(api.registered.map((a) => a.displayName)).toEqual(["Party Theme"]);
     expect(api.registered[0]!.getService(Service.Switch)).toBeDefined();
+    await api.shutdown();
+  });
+
+  it("shows 0°F on the accessories set to, with the pump off", async () => {
+    const api = fakeApi();
+    const t = testSession();
+    t.telemetry.bodiesOfWater[0]!.waterTemp = WATER_TEMP_UNAVAILABLE;
+    new OmniLogicPlatform(
+      silentLog,
+      only(
+        {
+          id: "heater1",
+          type: "heaterThermostat",
+          equipment: 4,
+          name: "Pool Heater",
+          pumpOffTempReading: "zero",
+        },
+        {
+          id: "water1",
+          type: "waterTemp",
+          equipment: 1,
+          name: "Pool Water",
+          pumpOffTempReading: "zero",
+        },
+      ),
+      api.api,
+      () => t.session,
+    );
+    await api.launch();
+    for (const service of [
+      api.registered[0]!.getService(Service.Thermostat)!,
+      api.registered[1]!.getService(Service.TemperatureSensor)!,
+    ]) {
+      expect(read(service, Characteristic.CurrentTemperature)).toBeCloseTo(
+        -17.8,
+        1,
+      );
+    }
+    await api.shutdown();
+  });
+
+  it("allows StatusActive on a thermostat, so hap-nodejs does not warn", async () => {
+    const api = fakeApi();
+    const t = testSession();
+    new OmniLogicPlatform(
+      silentLog,
+      only({
+        id: "heater1",
+        type: "heaterThermostat",
+        equipment: 4,
+        name: "Pool Heater",
+      }),
+      api.api,
+      () => t.session,
+    );
+    await api.launch();
+    const service = api.registered[0]!.getService(Service.Thermostat)!;
+    expect(service.optionalCharacteristics.map((c) => c.UUID)).toContain(
+      Characteristic.StatusActive.UUID,
+    );
     await api.shutdown();
   });
 

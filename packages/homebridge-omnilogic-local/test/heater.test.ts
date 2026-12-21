@@ -170,6 +170,35 @@ describe("heater thermostat", () => {
     );
   });
 
+  it("picks Cool in Auto from the last reading when set to show 0°F", async () => {
+    const t = testSession({ config: coolingConfigXml });
+    t.telemetry.virtualHeaters[0]!.enable = 1;
+    t.telemetry.virtualHeaters[0]!.mode = 2;
+    t.telemetry.heaters[0]!.heaterState = 1;
+    t.telemetry.bodiesOfWater[0]!.waterTemp = 90;
+    await t.session.refresh();
+    const service = new Service.Thermostat("Pool Heater");
+    const handle = attachHeaterThermostat(attachment(service, t.session), {
+      bodyId: 1,
+      pumpOffTempReading: "zero",
+    });
+    handle.update();
+    t.telemetry.bodiesOfWater[0]!.waterTemp = WATER_TEMP_UNAVAILABLE;
+    await t.session.refresh();
+    handle.update();
+    expect(read(service, Characteristic.CurrentHeatingCoolingState)).toBe(2);
+  });
+
+  it("is inactive while the heater is off, whatever the pump does", async () => {
+    const { service, handle, telemetry, session } = await thermostat();
+    expect(read(service, Characteristic.StatusActive)).toBe(false);
+    telemetry.virtualHeaters[0]!.enable = 1;
+    telemetry.bodiesOfWater[0]!.waterTemp = WATER_TEMP_UNAVAILABLE;
+    await session.refresh();
+    handle.update();
+    expect(read(service, Characteristic.StatusActive)).toBe(true);
+  });
+
   it("shows Heat while the appliance heats", async () => {
     const { service, handle, telemetry, session } = await thermostat();
     telemetry.virtualHeaters[0]!.enable = 1;

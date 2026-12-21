@@ -197,6 +197,14 @@ export const waterTemp = (a: Attach, bodyId: number): number | undefined => {
     .find((t) => t !== undefined);
 };
 
+// the live reading, else 0°F or the last reading when there is none
+export const tempToShow = (
+  liveTemp: number | undefined,
+  lastTemp: number | undefined,
+  pumpOffTempReading?: string,
+): number | undefined =>
+  liveTemp ?? (pumpOffTempReading === "zero" ? 0 : lastTemp);
+
 // the on state and level from one HomeKit write
 export type OnAndLevel = { on?: boolean; percent?: number };
 

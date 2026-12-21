@@ -328,14 +328,16 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
     for (const service of stale) {
       accessory.removeService(service);
     }
-    const { Name, StatusFault } = this.#api.hap.Characteristic;
+    const { Name, StatusActive, StatusFault } = this.#api.hap.Characteristic;
     const service =
       accessory.getService(kind) ??
       accessory.addService(kind).setCharacteristic(Name, accessory.displayName);
-    if (
-      !service.optionalCharacteristics.some((c) => c.UUID === StatusFault.UUID)
-    ) {
-      service.addOptionalCharacteristic(StatusFault);
+    for (const status of [StatusActive, StatusFault]) {
+      if (
+        !service.optionalCharacteristics.some((c) => c.UUID === status.UUID)
+      ) {
+        service.addOptionalCharacteristic(status);
+      }
     }
     return service;
   }
@@ -414,6 +416,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       case "heaterThermostat":
         return attachHeaterThermostat(att, {
           bodyId,
+          pumpOffTempReading: stringOf(entry.pumpOffTempReading),
           autoOff: this.#autoOff(att, accessory, entry, bodyId),
           offAfter: numberOf(entry.offAfter),
         });
@@ -476,7 +479,10 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
           offAfter: numberOf(entry.offAfter),
         });
       case "waterTemp":
-        return attachWaterSensor(att, { bodyId: id });
+        return attachWaterSensor(att, {
+          bodyId: id,
+          pumpOffTempReading: stringOf(entry.pumpOffTempReading),
+        });
       case "airTemp":
         return attachAirSensor(att);
       default:

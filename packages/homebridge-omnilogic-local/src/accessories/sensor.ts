@@ -1,24 +1,30 @@
-import { waterTemp, type Attach, type Handle } from "@/accessories/attach";
+import {
+  tempToShow,
+  waterTemp,
+  type Attach,
+  type Handle,
+} from "@/accessories/attach";
 import { toCelsius } from "@/helpers";
 
 const attachTemperatureSensor = (
   a: Attach,
   key: string,
   read: () => number | undefined,
+  pumpOffTempReading?: string,
 ): Handle => {
   const { Characteristic } = a.hap;
   const temp = a.service.getCharacteristic(Characteristic.CurrentTemperature);
-  // allow readings below 0°C
+  // allow readings below freezing
   temp.setProps({ minValue: -40 });
   const active = a.service.getCharacteristic(Characteristic.StatusActive);
   return {
     update: () => {
-      const live = read();
-      // no reading while the pump is off
-      active.updateValue(live !== undefined);
-      const shown = a.readings.keep(key, live);
-      if (shown !== undefined) {
-        temp.updateValue(toCelsius(shown));
+      const liveTemp = read();
+      active.updateValue(liveTemp !== undefined);
+      const lastTemp = a.readings.keep(key, liveTemp);
+      const shownTemp = tempToShow(liveTemp, lastTemp, pumpOffTempReading);
+      if (shownTemp !== undefined) {
+        temp.updateValue(toCelsius(shownTemp));
       }
     },
   };
@@ -26,10 +32,13 @@ const attachTemperatureSensor = (
 
 export const attachWaterSensor = (
   a: Attach,
-  opts: { bodyId: number },
+  opts: { bodyId: number; pumpOffTempReading?: string },
 ): Handle =>
-  attachTemperatureSensor(a, `water:${String(opts.bodyId)}`, () =>
-    waterTemp(a, opts.bodyId),
+  attachTemperatureSensor(
+    a,
+    `water:${String(opts.bodyId)}`,
+    () => waterTemp(a, opts.bodyId),
+    opts.pumpOffTempReading,
   );
 
 export const attachAirSensor = (a: Attach): Handle =>

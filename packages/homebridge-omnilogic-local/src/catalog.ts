@@ -64,6 +64,21 @@ const OFF_TIMER: Field = {
   default: () => 60,
 };
 
+const PUMP_OFF_TEMP_READING: Field = {
+  key: "pumpOffTempReading",
+  label: "When the pump is off, show",
+  control: "select",
+  value: "string",
+  choices: () => [
+    ["last_reading", "Last reading"],
+    ["zero", "0°F"],
+  ],
+  default: () => "last_reading",
+};
+const PUMP_OFF_NOTE =
+  "The controller has no water temperature while the pump is off. If you show 0°F, it can set off automations that use this temperature.";
+const PUMP_OFF_SUMMARY = "0°F while the pump is off";
+
 const speedRange = (eq: Exposable) => ({
   min: eq.minSpeed ?? 0,
   max: eq.maxSpeed ?? 100,
@@ -235,7 +250,7 @@ const DEFINITIONS = {
     label: "Thermostat",
     fits: "heater",
     service: "Thermostat",
-    fields: [OFF_TIMER],
+    fields: [PUMP_OFF_TEMP_READING, OFF_TIMER],
     note: (eq) =>
       [
         `The set point in the Home app is limited to this heater's range, ${eq.minSetPoint ?? 55}°F to ${eq.maxSetPoint ?? 104}°F.`,
@@ -244,11 +259,12 @@ const DEFINITIONS = {
               "This heat source can cool, so the thermostat also offers Cool and Auto. In Auto the current state shows Cool while the water is above the set point.",
             ]
           : []),
+        PUMP_OFF_NOTE,
         "The timer starts when the heater is turned on from HomeKit.",
         "Changing the temperature or the mode, or turning it on again, does not restart it; the heater turning off, from anywhere, cancels it.",
       ].join("\n"),
     summary: (eq, o) =>
-      `off, heat${eq.cooling ? ", cool, and auto" : ""}${offTail(o)}`,
+      `off, heat${eq.cooling ? ", cool, and auto" : ""}${o.pumpOffTempReading === "zero" ? ` · ${PUMP_OFF_SUMMARY}` : ""}${offTail(o)}`,
   },
   heaterSwitch: {
     label: "Switch",
@@ -399,8 +415,10 @@ const DEFINITIONS = {
     label: "Temperature sensor",
     fits: "waterTemp",
     service: "TemperatureSensor",
-    fields: [],
-    summary: () => "",
+    fields: [PUMP_OFF_TEMP_READING],
+    note: () => PUMP_OFF_NOTE,
+    summary: (_eq, o) =>
+      o.pumpOffTempReading === "zero" ? PUMP_OFF_SUMMARY : "",
   },
   airTemp: {
     label: "Temperature sensor",

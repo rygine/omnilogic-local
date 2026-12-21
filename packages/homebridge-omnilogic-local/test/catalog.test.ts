@@ -31,6 +31,13 @@ const water: Exposable = {
   bodyId: 1,
   defaultName: "Pool Water Temperature Sensor",
 };
+const heater: Exposable = {
+  id: 4,
+  kind: "heater",
+  body: "Pool",
+  bodyId: 1,
+  defaultName: "Pool Heater",
+};
 
 describe("catalog", () => {
   it("lists sixteen types, each fitting one discovered kind", () => {
@@ -95,6 +102,15 @@ describe("catalog", () => {
       "deep blue sea · turns off after 2 hours",
     );
     expect(CATALOG.waterTemp.summary(water, {})).toBe("");
+    expect(
+      CATALOG.waterTemp.summary(water, { pumpOffTempReading: "zero" }),
+    ).toBe("0°F while the pump is off");
+    expect(
+      CATALOG.heaterThermostat.summary(heater, {
+        pumpOffTempReading: "zero",
+        offAfter: 60,
+      }),
+    ).toBe("off, heat · 0°F while the pump is off · turns off after 1 hour");
   });
 
   it("explains a fan's slider with the pump's own presets or range", () => {

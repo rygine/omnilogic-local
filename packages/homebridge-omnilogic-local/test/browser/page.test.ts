@@ -223,6 +223,60 @@ describe("the settings page", () => {
     expect(kept(saved).length).toBe(2);
   });
 
+  it("refuses a duplicate of a water sensor saved without a pump-off choice", async () => {
+    const water: Exposable = {
+      id: 1,
+      kind: "waterTemp",
+      body: "Pool",
+      bodyId: 1,
+      defaultName: "Pool Water Temperature Sensor",
+    };
+    const { saved } = installHomebridge(
+      [water],
+      block([{ id: "a1", type: "waterTemp", equipment: 1, name: "Water" }]),
+    );
+    await mount(query("#omnilogic"));
+    await tick();
+    click("#add");
+    click("#f-save");
+    expect(query("#f-problem").textContent).toContain("already exists");
+    expect(saved).toEqual([]);
+
+    change("#f-pumpOffTempReading", "zero");
+    click("#f-save");
+    await tick();
+    click(".accessory:last-of-type .edit");
+    change("#f-pumpOffTempReading", "last_reading");
+    fill("#f-name", "Water 2");
+    click("#f-save");
+    expect(query("#f-problem").textContent).toContain("already exists");
+    expect(kept(saved).map((x) => x.pumpOffTempReading)).toEqual([
+      undefined,
+      "zero",
+    ]);
+  });
+
+  it("saves the last reading as a water sensor's pump-off choice", async () => {
+    const water: Exposable = {
+      id: 1,
+      kind: "waterTemp",
+      body: "Pool",
+      bodyId: 1,
+      defaultName: "Pool Water Temperature Sensor",
+    };
+    const { saved } = installHomebridge([water], block());
+    await mount(query("#omnilogic"));
+    await tick();
+    click("#add");
+    click("#f-save");
+    await tick();
+    const entry = accessoryOf(kept(saved)[0]);
+    expect(entry).toMatchObject({ pumpOffTempReading: "last_reading" });
+    expect(
+      typeof entry === "string" ? entry : fitProblem(entry, [water]),
+    ).toBeUndefined();
+  });
+
   it("saves an option only when the form carries one", async () => {
     const { saved } = installHomebridge(found, block());
     await mount(query("#omnilogic"));
@@ -399,11 +453,28 @@ describe("the settings page", () => {
   });
 
   it("builds only entries the plugin accepts", async () => {
-    const { saved } = installHomebridge(found, block());
+    const all: Exposable[] = [
+      ...found,
+      {
+        id: 4,
+        kind: "heater",
+        body: "Pool",
+        bodyId: 1,
+        defaultName: "Pool Heater",
+      },
+      {
+        id: 1,
+        kind: "waterTemp",
+        body: "Pool",
+        bodyId: 1,
+        defaultName: "Pool Water Temperature Sensor",
+      },
+    ];
+    const { saved } = installHomebridge(all, block());
     await mount(query("#omnilogic"));
     await tick();
     let n = 0;
-    for (const eq of found) {
+    for (const eq of all) {
       for (const type of fitting(eq)) {
         for (const timer of [false, true]) {
           click("#add");
@@ -418,6 +489,9 @@ describe("the settings page", () => {
           if (timer) {
             toggle?.click();
           }
+          if (document.querySelector("#f-pumpOffTempReading") !== null) {
+            change("#f-pumpOffTempReading", "zero");
+          }
           fill("#f-name", `Accessory ${n}`);
           n += 1;
           click("#f-save");
@@ -428,9 +502,12 @@ describe("the settings page", () => {
     const entries = kept(saved);
     expect(entries.length).toBe(n);
     expect(entries.some((a) => typeof a.offAfter === "number")).toBe(true);
+    expect(
+      entries.filter((a) => a.pumpOffTempReading === "zero").map((a) => a.type),
+    ).toEqual(["heaterThermostat", "heaterThermostat", "waterTemp"]);
     for (const raw of entries) {
       const a = accessoryOf(raw);
-      expect(typeof a === "string" ? a : fitProblem(a, found)).toBeUndefined();
+      expect(typeof a === "string" ? a : fitProblem(a, all)).toBeUndefined();
     }
   });
 
