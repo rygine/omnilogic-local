@@ -238,11 +238,20 @@ export const mount = async (root: HTMLElement) => {
   const port = () => whole(portInput, 1, 65535, current.port ?? 10444);
   const enableDiscover = () => {
     const ok = validHost(host());
-    discoverButton.disabled = !ok;
     if (!ok) {
       found = [];
       editing = undefined;
       clear();
+    }
+    lockButtons();
+  };
+  // disables the buttons that would discard an open form
+  const lockButtons = () => {
+    const open = section.querySelector("#f-save") !== null;
+    discoverButton.disabled = open || !validHost(host());
+    addButton.disabled = open;
+    for (const button of list.querySelectorAll("button.edit, button.remove")) {
+      button.toggleAttribute("disabled", open);
     }
   };
   // saves the first controller block
@@ -672,7 +681,6 @@ export const mount = async (root: HTMLElement) => {
         h("p", { class: "opacity-75 mt-3 mb-0" }, "No accessories added yet."),
       );
     }
-    addButton.disabled = editing !== undefined;
     section.hidden = found.length === 0;
     if (found.length === 0) {
       summary.replaceChildren(
@@ -713,6 +721,7 @@ export const mount = async (root: HTMLElement) => {
         ...invalid.map(card),
       );
     }
+    lockButtons();
   };
   const closeForm = () => {
     editing = undefined;
@@ -827,7 +836,7 @@ export const mount = async (root: HTMLElement) => {
   addButton.addEventListener("click", () => {
     closeForm();
     formSlot.replaceChildren(buildForm());
-    addButton.disabled = true;
+    lockButtons();
   });
   hb.hideSchemaForm();
   await discover();

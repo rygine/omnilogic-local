@@ -144,11 +144,7 @@ describe("the settings page", () => {
       "switch · turns on at high, 100%",
     );
 
-    // one form at a time, and Add waits while one is open
-    click("#add");
     click(".accessory .edit");
-    expect(document.querySelectorAll("#f-save").length).toBe(1);
-    expect((query("#add") as HTMLButtonElement).disabled).toBe(true);
     fill("#f-name", "Pump Fast");
     click("#f-save");
     await tick();
@@ -167,7 +163,6 @@ describe("the settings page", () => {
     await mount(query("#omnilogic"));
     await tick();
     click("#add");
-    expect((query("#add") as HTMLButtonElement).disabled).toBe(true);
     change("#f-equipment", "light:8");
     change("#f-type", "lightSwitch");
     expect(
@@ -180,7 +175,6 @@ describe("the settings page", () => {
     change("#f-show", "0");
     expect((query("#f-speed") as HTMLSelectElement).disabled).toBe(false);
     click("#f-cancel");
-    expect((query("#add") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("refuses a duplicate accessory and a duplicate name", async () => {
@@ -318,6 +312,42 @@ describe("the settings page", () => {
       "58 to 100",
     );
     expect(document.querySelectorAll(".accessory").length).toBe(0);
+  });
+
+  it("disables every button that would discard an open form", async () => {
+    installHomebridge(
+      found,
+      block([
+        {
+          id: "keep1234",
+          type: "themeSwitch",
+          equipment: 29,
+          name: "Party Theme",
+        },
+        { id: "gone1234", type: "relaySwitch", equipment: 99, name: "Gone" },
+      ]),
+    );
+    await mount(query("#omnilogic"));
+    await tick();
+    const enabled = () =>
+      [
+        ...document.querySelectorAll<HTMLButtonElement>(
+          "#add, #discover, .accessory .edit, .accessory .remove",
+        ),
+      ].filter((b) => !b.disabled).length;
+    expect(enabled()).toBe(5);
+
+    click("#add");
+    expect(enabled()).toBe(0);
+    fill("#host", "192.168.1.101");
+    expect(enabled()).toBe(0);
+    click("#f-cancel");
+    expect(enabled()).toBe(5);
+
+    click(".accessory .edit");
+    expect(enabled()).toBe(0);
+    click("#f-cancel");
+    expect(enabled()).toBe(5);
   });
 
   it("leaves the accessory alone when an edit is canceled", async () => {
