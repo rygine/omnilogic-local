@@ -1,6 +1,7 @@
 import {
   defer,
   deviceOf,
+  enableHeater,
   failed,
   forMinutes,
   guard,
@@ -27,7 +28,7 @@ export const attachHeaterThermostat = (
   const omni = a.session.omni;
   const units = () => omni.config.system.units;
   const heater = () => deviceOf(a, opts.bodyId, "heater");
-  const timer = heaterTimer(a, opts.autoOff);
+  const timer = heaterTimer(a, heater().equipmentId, opts.autoOff);
   const range = { min: heater().minSetPoint, max: heater().maxSetPoint };
 
   const target = a.service.getCharacteristic(
@@ -85,21 +86,15 @@ export const attachHeaterThermostat = (
       const h = heater();
       const wanted = modes.find((m) => m.target === Number(value));
       const on = wanted !== undefined;
-      const arming = on && !h.enabled;
-      if (arming) {
-        timer.arm();
-      }
+      const arming = timer.sending(on, h.enabled);
       await a.session
         .write(async () => {
           if (cools && wanted !== undefined && h.mode !== wanted.label) {
             await h.setMode(wanted.mode);
           }
-          await h.setEnabled(on);
+          await enableHeater(a, h, on);
         })
         .catch((e: unknown) => failed(a, e, "enable"));
-      if (!on && timer.cancel()) {
-        sent(a, "timer canceled");
-      }
       target.updateValue(value);
       sent(
         a,
@@ -175,8 +170,8 @@ export const attachHeaterSwitch = (
   },
 ): Handle => {
   const on = a.service.getCharacteristic(a.hap.Characteristic.On);
-  const timer = heaterTimer(a, opts.autoOff);
   const attached = deviceOf(a, opts.bodyId, "heater");
+  const timer = heaterTimer(a, attached.equipmentId, opts.autoOff);
   const setPoint =
     opts.setPoint === undefined
       ? undefined
@@ -189,19 +184,13 @@ export const attachHeaterSwitch = (
     guard(a, async (value) => {
       const h = deviceOf(a, opts.bodyId, "heater");
       const turningOn = value === true;
-      const arming = turningOn && !h.enabled;
-      if (arming) {
-        timer.arm();
-      }
+      const arming = timer.sending(turningOn, h.enabled);
       await a.session.write(async () => {
         if (turningOn && setPoint !== undefined) {
           await h.setSetPoint(setPoint);
         }
-        await h.setEnabled(turningOn);
+        await enableHeater(a, h, turningOn);
       });
-      if (!turningOn && timer.cancel()) {
-        sent(a, "timer canceled");
-      }
       on.updateValue(turningOn);
       sent(
         a,

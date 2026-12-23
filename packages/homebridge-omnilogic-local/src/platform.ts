@@ -357,6 +357,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       `heater:${entry.equipment}`,
       offAfter,
       async () => {
+        att.session.sending(entry.equipment, false);
         // the controller acks an off it may then drop
         await att.session.write(() =>
           att.session.omni.command(

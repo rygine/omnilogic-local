@@ -66,18 +66,25 @@ export const attachFilter = (
     fitSpeed(opts.speedMode, percent, presets, range);
 
   const shown = startWindow(a, opts.bodyId);
+  const pumpId = deviceOf(a, opts.bodyId, "filter").equipmentId;
 
   const send = async (percent: number) => {
     const filter = deviceOf(a, opts.bodyId, "filter");
-    const starting = percent > 0 && !filter.isRunning;
+    const starting =
+      percent > 0 && (!filter.isRunning || a.session.stopping(pumpId));
+    let undo: (() => void) | undefined;
     await a.session
       .write(() => {
         if (a.session.pumpsSettling()) {
           throw new Error("a pump is priming");
         }
+        undo = a.session.sending(pumpId, percent > 0);
         return filter.setSpeed(percent);
       })
-      .catch((e: unknown) => failed(a, e, "speed"));
+      .catch((e: unknown) => {
+        undo?.();
+        failed(a, e, "speed");
+      });
     if (starting) {
       shown.started(true);
       if (shown.primingSeconds > 0) {
@@ -103,10 +110,15 @@ export const attachFilter = (
 
   const start = async () => {
     const filter = deviceOf(a, opts.bodyId, "filter");
-    if (filter.isRunning || filter.isPriming) {
+    if ((filter.isRunning || filter.isPriming) && !a.session.stopping(pumpId)) {
       return;
     }
-    await send(whenOn ?? lastOrDefault(a, opts.bodyId, defaultSpeed, wanted));
+    await send(
+      whenOn ??
+        (filter.isRunning
+          ? wanted(filter.speed)
+          : lastOrDefault(a, opts.bodyId, defaultSpeed, wanted)),
+    );
   };
 
   const queue = coalesce((p) =>

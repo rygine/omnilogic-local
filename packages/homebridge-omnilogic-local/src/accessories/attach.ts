@@ -1,6 +1,7 @@
 import {
   ColorLogicPowerState,
   type BodyOfWater,
+  type Heater,
 } from "@rygine/omnilogic-local-sdk";
 import type {
   Characteristic,
@@ -236,22 +237,34 @@ export const coalesce = (
 };
 
 // a heater's off timer, canceled once the heater is seen off
-export const heaterTimer = (a: Attach, autoOff: AutoOff | undefined) => {
-  let seenOn = true;
-  return {
-    arm: () => {
-      seenOn = false;
+export const heaterTimer = (
+  a: Attach,
+  heaterId: number,
+  autoOff: AutoOff | undefined,
+) => ({
+  // before the write, returns true when turning on started the timer
+  sending: (on: boolean, enabled: boolean): boolean => {
+    const arming = on && (!enabled || a.session.stopping(heaterId));
+    a.session.sending(heaterId, on);
+    if (arming) {
       autoOff?.(true);
-    },
-    cancel: () => autoOff?.(false) === true,
-    read: (enabled: boolean) => {
-      if (enabled) {
-        seenOn = true;
-      } else if (seenOn && autoOff?.(false) === true) {
-        sent(a, "timer canceled, the heater is off");
-      }
-    },
-  };
+    }
+    return arming;
+  },
+  read: (enabled: boolean) => {
+    const current = a.session.seen(heaterId, enabled);
+    if (current && !enabled && autoOff?.(false) === true) {
+      sent(a, "timer canceled, the heater is off");
+    }
+  },
+});
+
+// enables or disables a heater, unless an off followed the on
+export const enableHeater = (a: Attach, heater: Heater, on: boolean) => {
+  if (on && a.session.stopping(heater.equipmentId)) {
+    throw new Error("turned off before it turned on");
+  }
+  return heater.setEnabled(on);
 };
 
 // shows a pump as on from the moment a start is sent until the controller reports it running

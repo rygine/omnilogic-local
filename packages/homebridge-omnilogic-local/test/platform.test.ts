@@ -433,6 +433,60 @@ describe("OmniLogicPlatform", () => {
     await api.shutdown();
   });
 
+  it("a stale read does not let one accessory cancel the timer another armed", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const api = fakeApi();
+    const t = testSession();
+    new OmniLogicPlatform(
+      silentLog,
+      only(timedHeater, {
+        ...timedHeater,
+        id: "heater2",
+        type: "heaterSwitch",
+        name: "Pool Heater On",
+      }),
+      api.api,
+      () => t.session,
+    );
+    await api.launch();
+    await api.registered[1]!.getService(Service.Switch)!
+      .getCharacteristic(Characteristic.On)
+      .handleSetRequest(true);
+    // a read from before the enable reached the controller
+    await t.session.refresh();
+    t.telemetry.virtualHeaters[0]!.enable = 1;
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(t.sent.at(-1)).toMatchObject({
+      name: "SetHeaterEnable",
+      params: { data: 0 },
+    });
+    await api.shutdown();
+  });
+
+  it("turned on while its timer turns it off, starts a new timer", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { api, saved } = savedTimer(Date.now() + 5 * 60_000);
+    const t = testSession();
+    t.telemetry.virtualHeaters[0]!.enable = 1;
+    new OmniLogicPlatform(
+      silentLog,
+      only(timedHeater),
+      api.api,
+      () => t.session,
+    );
+    await api.launch();
+    const before = saved();
+    // the off goes out and the heater still reads on
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await api.registered[0]!.services.find(
+      (s) => s.UUID === Service.Thermostat.UUID,
+    )!
+      .getCharacteristic(Characteristic.TargetHeatingCoolingState)
+      .handleSetRequest(1);
+    expect(saved()).not.toEqual(before);
+    await api.shutdown();
+  });
+
   it("resumes a saved heater timer after a restart and a host change", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const { api } = savedTimer(Date.now() + 5 * 60_000);
