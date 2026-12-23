@@ -43,8 +43,15 @@ export const dismiss = (api: Api, id: string) =>
     notification_id: id,
   });
 
-export const automationExists = async (api: Api, id: string) =>
-  (await call(api, `/config/automation/config/${id}`)).ok;
+export const automationExists = async (api: Api, id: string) => {
+  const res = await call(api, `/config/automation/config/${id}`);
+  if (!res.ok && res.status !== 404) {
+    throw new Error(
+      `Home Assistant refused the automation request: ${res.status}`,
+    );
+  }
+  return res.ok;
+};
 
 export const createAutomation = async (
   api: Api,

@@ -460,6 +460,85 @@ describe("configuration changes", () => {
     expect(t.last("homeassistant/device/omnilogic_22/config")).toBe("");
   });
 
+  it("removes a schedule deleted while the broker is away once the broker is back", async () => {
+    let xml = configXml();
+    const telemetry = telemetryFixture();
+    const t = setup({ config: () => xml, telemetry });
+    await t.bridge.poll();
+    t.bridge.start();
+
+    t.client.connected = false;
+    const before = t.published.length;
+    xml = xml
+      .replace(
+        /<sche>(?:(?!<\/sche>)[\s\S])*<schedule-system-id>21<\/schedule-system-id>[\s\S]*?<\/sche>/,
+        "",
+      )
+      .replace(/<CHECKSUM>\d+/, "<CHECKSUM>2");
+    telemetry.backyard.configChksum = 2;
+    await t.bridge.poll();
+    // the client drops what is published while the broker is away
+    t.published.splice(before);
+
+    t.client.connected = true;
+    t.connect();
+    expect(cmps(t).schedule_21_enabled).toEqual({ p: "switch" });
+    t.bridge.stop();
+  });
+
+  it("clears a removed device again when Home Assistant comes back, until the device returns", async () => {
+    vi.useFakeTimers();
+    let xml = configXml();
+    const telemetry = telemetryFixture();
+    const t = setup({ config: () => xml, telemetry });
+    const topic = "homeassistant/device/omnilogic_22/config";
+    const configure = async (next: string, checksum: number) => {
+      xml = next.replace(/<CHECKSUM>\d+/, `<CHECKSUM>${checksum}`);
+      telemetry.backyard.configChksum = checksum;
+      await t.bridge.poll();
+    };
+    const birth = async () => {
+      const before = t.published.length;
+      await t.bridge.handle("homeassistant/status", "online");
+      await vi.advanceTimersByTimeAsync(5000);
+      return t.published.slice(before).filter((p) => p.topic === topic);
+    };
+    await t.bridge.poll();
+    await t.bridge.handle(topic, "{}");
+
+    // remove the blower relay
+    await configure(configXml().replace(/<Relay>[\s\S]*?<\/Relay>/, ""), 2);
+    expect(await birth()).toEqual([{ topic, payload: "", retain: true }]);
+
+    await configure(configXml(), 3);
+    expect(await birth()).toEqual([]);
+    t.bridge.stop();
+  });
+
+  it("publishes no state for a device a write's re-read finds removed", async () => {
+    let xml = configXml();
+    const telemetry = telemetryFixture();
+    const t = setup({ config: () => xml, telemetry });
+    await t.bridge.poll();
+    await t.bridge.handle("homeassistant/device/omnilogic_22/config", "{}");
+
+    const write = t.bridge.handle("omnilogic/22/switch/set", "ON");
+    // remove the blower relay
+    xml = xml
+      .replace(/<Relay>[\s\S]*?<\/Relay>/, "")
+      .replace(/<CHECKSUM>\d+/, "<CHECKSUM>2");
+    telemetry.backyard.configChksum = 2;
+    telemetry.relays = [];
+    await write;
+    await vi.waitFor(() => {
+      expect(t.last("homeassistant/device/omnilogic_22/config")).toBe("");
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(t.last("omnilogic/22/state")).toBe("");
+    t.bridge.stop();
+  });
+
   it("rebuilds discovery after the bridge's own verified writes, sending a deleted schedule's components once as their platform", async () => {
     // a controller whose config follows the schedule delete sent
     const t = setup({
@@ -564,6 +643,40 @@ describe("firmware", () => {
       body: { notification_id: "omnilogic_firmware" },
     });
     expect(t.json(CONTROLLER)).toBeDefined();
+  });
+
+  it("retries the firmware notification until Home Assistant takes it, warning once", async () => {
+    let up = false;
+    const fetch = vi.fn(async () =>
+      up ? Response.json({}) : new Response("", { status: 502 }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const warn = vi.fn();
+    const telemetry = telemetryFixture();
+    telemetry.backyard.mspVersion = "R0501000";
+    const t = setup(
+      { telemetry },
+      {
+        api: { url: "http://ha/api", token: "t" },
+        log: { ...silent, warn },
+      },
+    );
+
+    await t.bridge.poll();
+    await t.bridge.poll();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls).toEqual([
+      ["Firmware R0501000 is not supported: R0502000 or newer required."],
+      [
+        "firmware notification: Home Assistant refused persistent_notification.create: 502",
+      ],
+    ]);
+
+    up = true;
+    await t.bridge.poll();
+    await t.bridge.poll();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it("names the firmware from the system info when telemetry reports no version, or says it is unknown", async () => {

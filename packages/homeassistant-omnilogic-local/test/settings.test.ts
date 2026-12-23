@@ -126,10 +126,34 @@ describe("loadSettings", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("trims the controller address and the broker URL, and reads a broker URL without a scheme as mqtt", async () => {
+    for (const [url, expected] of [
+      [" mqtt://broker:1883 ", "mqtt://broker:1883"],
+      ["mqtts://broker", "mqtts://broker"],
+      ["broker:1883", "mqtt://broker:1883"],
+      ["u:p@192.168.1.5:1883", "mqtt://u:p@192.168.1.5:1883"],
+    ] as const) {
+      const fromEnv = await loadSettings({
+        OMNILOGIC_HOST: " 192.168.1.100 ",
+        MQTT_URL: url,
+      });
+      const fromOptions = await loadSettings(
+        { SUPERVISOR_TOKEN: "sv" },
+        await options({ host: " 192.168.1.100 ", mqtt_url: url }),
+      );
+      for (const { host, mqttUrl } of [fromEnv, fromOptions]) {
+        expect([host, mqttUrl]).toEqual(["192.168.1.100", expected]);
+      }
+    }
+  });
+
   it("refuses a missing host or broker, a non-number interval, an unknown speed unit, an empty controller address, and an app with no broker", async () => {
     await expect(loadSettings({ MQTT_URL: "m" })).rejects.toThrow(
       "OMNILOGIC_HOST",
     );
+    await expect(
+      loadSettings({ OMNILOGIC_HOST: " ", MQTT_URL: "m" }),
+    ).rejects.toThrow("OMNILOGIC_HOST");
     await expect(loadSettings({ OMNILOGIC_HOST: "h" })).rejects.toThrow(
       "MQTT_URL",
     );

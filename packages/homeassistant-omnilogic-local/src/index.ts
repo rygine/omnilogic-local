@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 import { OmniLogic } from "@rygine/omnilogic-local-sdk";
-import { connect } from "mqtt";
+import type { MqttClient } from "mqtt";
 
-import { BRIDGE_TOPIC, Bridge } from "@/bridge";
+import { Bridge } from "@/bridge";
+import { connectBroker } from "@/broker";
 import { loadSettings } from "@/settings";
 import { logger, messageOf } from "@/utils";
 
-const settings = await loadSettings().catch((error: unknown) => {
+const exit: (error: unknown) => never = (error) => {
   console.error(messageOf(error));
   process.exit(1);
-});
+};
+
+const settings = await loadSettings().catch(exit);
 
 if (settings.logLevel !== undefined) {
   process.env.LOG_LEVEL = settings.logLevel;
@@ -17,18 +20,12 @@ if (settings.logLevel !== undefined) {
 
 const omni = new OmniLogic({ host: settings.host, cacheTTL: 0 });
 
-const client = connect(settings.mqttUrl, {
-  will: {
-    topic: BRIDGE_TOPIC,
-    payload: Buffer.from("offline"),
-    retain: true,
-    qos: 1,
-  },
-});
-client.on("error", (error) => {
-  logger.warn(`MQTT: ${error.message}`);
-});
-
+let client: MqttClient;
+try {
+  client = connectBroker(settings.mqttUrl, logger);
+} catch (error) {
+  exit(error);
+}
 const bridge = new Bridge(omni, client, settings);
 bridge.start();
 logger.info(`bridging the controller at ${settings.host}`);

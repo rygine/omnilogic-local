@@ -130,7 +130,11 @@ export class Bridge {
   #lastWrite: Promise<void> = Promise.resolve();
   #online?: boolean;
   #firmwareRefused = false;
+  // the firmware refusal Home Assistant has yet to be told
+  #unsentRefusal?: string;
   #retainedTopics = new Set<string>();
+  // removed devices, for a Home Assistant that was away
+  #clearedTopics = new Set<string>();
   #timers: ReturnType<typeof setInterval>[] = [];
 
   constructor(omni: OmniLogic, client: MqttClient, options: BridgeOptions) {
@@ -253,7 +257,8 @@ export class Bridge {
   }
 
   #publishDiscovery() {
-    if (this.#devices === undefined) {
+    // a removal is sent once, so it waits for the broker
+    if (this.#devices === undefined || !this.#client.connected) {
       return;
     }
     const current = new Set<string>();
@@ -261,6 +266,7 @@ export class Bridge {
     for (const device of this.#devices) {
       const topic = this.#discoveryTopic(device.id);
       current.add(topic);
+      this.#clearedTopics.delete(topic);
       const keys = new Map(device.entities.map((e) => [e.key, e.platform]));
       // components gone since the last publish
       const removed = [...(this.#components.get(device.id) ?? [])].filter(
@@ -327,6 +333,7 @@ export class Bridge {
 
   #clear(topic: string) {
     this.#retainedTopics.delete(topic);
+    this.#clearedTopics.add(topic);
     this.#client.publish(topic, "", { retain: true });
     const state = this.#stateTopic(this.#deviceIdOf(topic));
     this.#lastPayloads.delete(state);
@@ -346,8 +353,12 @@ export class Bridge {
     return JSON.stringify(out);
   }
 
-  #publishState(device: DeviceSpec, force = false) {
-    const topic = this.#stateTopic(device.id);
+  #publishState(id: string, force = false) {
+    const device = this.#devices?.find((d) => d.id === id);
+    if (device === undefined) {
+      return;
+    }
+    const topic = this.#stateTopic(id);
     const payload = this.#stateOf(device);
     if (!force && this.#lastPayloads.get(topic) === payload) {
       return;
@@ -403,7 +414,7 @@ export class Bridge {
       this.#rebuild();
     }
     for (const device of this.#devices ?? []) {
-      this.#publishState(device);
+      this.#publishState(device.id);
     }
     await this.#scheduleImport.notifySchedules().catch((error: unknown) => {
       this.#log.warn(`schedule notification: ${messageOf(error)}`);
@@ -412,30 +423,37 @@ export class Bridge {
   }
 
   async #refuseFirmware(refusal: FirmwareTooOldError) {
-    if (this.#firmwareRefused) {
+    const first = !this.#firmwareRefused;
+    if (first) {
+      this.#firmwareRefused = true;
+      const version =
+        refusal.version ??
+        (
+          await this.#omni.fetchSysInfo().catch(() => undefined)
+        )?.components.find((c) => c.type === "MSP")?.version;
+      const [reason] = new FirmwareTooOldError({
+        version,
+        minimum: refusal.minimum,
+      }).message.split("\n\n");
+      this.#log.warn(reason!);
+      this.#unsentRefusal = reason;
+    }
+    const { api } = this.#options;
+    if (api === undefined || this.#unsentRefusal === undefined) {
       return;
     }
-    this.#firmwareRefused = true;
-    const version =
-      refusal.version ??
-      (await this.#omni.fetchSysInfo().catch(() => undefined))?.components.find(
-        (c) => c.type === "MSP",
-      )?.version;
-    const [reason] = new FirmwareTooOldError({
-      version,
-      minimum: refusal.minimum,
-    }).message.split("\n\n");
-    this.#log.warn(reason!);
-    const { api } = this.#options;
-    if (api !== undefined) {
+    try {
       await notify(
         api,
         FIRMWARE_NOTIFICATION,
         "OmniLogic firmware not supported",
-        reason!,
-      ).catch((error: unknown) => {
+        this.#unsentRefusal,
+      );
+      this.#unsentRefusal = undefined;
+    } catch (error) {
+      if (first) {
         this.#log.warn(`firmware notification: ${messageOf(error)}`);
-      });
+      }
     }
   }
 
@@ -457,7 +475,7 @@ export class Bridge {
           await this.#updateCommandRead(device, e);
         }
       }
-      this.#publishState(device);
+      this.#publishState(device.id);
     }
   });
 
@@ -467,6 +485,9 @@ export class Bridge {
         this.#timers.push(
           setTimeout(() => {
             if (!this.#stopped) {
+              for (const cleared of this.#clearedTopics) {
+                this.#client.publish(cleared, "", { retain: true });
+              }
               this.#publishStates();
             }
           }, Math.random() * 5000),
@@ -527,7 +548,7 @@ export class Bridge {
       await e.command(payload, field);
     } catch (error) {
       this.#log.warn(`${device.name} ${e.name ?? key}: ${messageOf(error)}`);
-      this.#publishState(device, true);
+      this.#publishState(device.id, true);
     }
     this.#settle(device, e);
   }
@@ -544,9 +565,9 @@ export class Bridge {
         await this.#updateCommandRead(pending.device, pending.e);
       }
       await this.poll().catch(() => false);
-      this.#publishState(device);
+      this.#publishState(device.id);
       for (const pending of this.#pendingReads.values()) {
-        this.#publishState(pending.device);
+        this.#publishState(pending.device.id);
       }
       if (last) {
         this.#pendingReads.clear();
@@ -602,7 +623,7 @@ export class Bridge {
 
   #publishStates() {
     for (const device of this.#devices ?? []) {
-      this.#publishState(device, true);
+      this.#publishState(device.id, true);
     }
   }
 

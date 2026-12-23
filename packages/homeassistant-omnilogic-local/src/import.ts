@@ -15,6 +15,7 @@ import {
   automationIds,
   callService,
   createAutomation,
+  dismiss,
   entityIds,
   notify,
   temperatureUnit,
@@ -38,6 +39,8 @@ import {
 import { isRecord, type Log, messageOf } from "@/utils";
 
 type Schedule = config.Schedule;
+
+const SCHEDULES_NOTIFICATION = "omnilogic_schedules";
 
 const WEEKDAYS = DAYS.map((d) => d.toLowerCase());
 
@@ -251,7 +254,7 @@ export class ScheduleImport {
     return this.#notifiedIds;
   }
 
-  // one notification for each new set of enabled schedules
+  // one notification for each new set of enabled schedules, dismissed when none is enabled
   async notifySchedules() {
     const api = this.#options.api;
     if (api === undefined) {
@@ -264,29 +267,30 @@ export class ScheduleImport {
     if ((await this.#cachedIds()) === enabledIds) {
       return;
     }
-    if (enabledIds !== "") {
-      const lines = this.#enabledSchedules.map(
-        (s) => `- ${summary(s, this.#nameOf(s))}`,
-      );
-      try {
+    try {
+      if (enabledIds === "") {
+        await dismiss(api, SCHEDULES_NOTIFICATION);
+      } else {
         await notify(
           api,
-          "omnilogic_schedules",
+          SCHEDULES_NOTIFICATION,
           "OmniLogic schedules are active",
           [
             "The controller runs these schedules itself, alongside anything Home Assistant does:",
-            ...lines,
+            ...this.#enabledSchedules.map(
+              (s) => `- ${summary(s, this.#nameOf(s))}`,
+            ),
             "",
             "Press **Import controller schedules** on the OmniLogic device to move them into automations.",
           ].join("\n"),
         );
-      } catch (error) {
-        if (this.#failedIds !== enabledIds) {
-          this.#failedIds = enabledIds;
-          this.#options.log.warn(`schedule notification: ${messageOf(error)}`);
-        }
-        return;
       }
+    } catch (error) {
+      if (this.#failedIds !== enabledIds) {
+        this.#failedIds = enabledIds;
+        this.#options.log.warn(`schedule notification: ${messageOf(error)}`);
+      }
+      return;
     }
     this.#notifiedIds = enabledIds;
     await writeFile(

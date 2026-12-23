@@ -26,8 +26,13 @@ export const logger: Log = {
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-export const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
+export const messageOf = (error: unknown): string => {
+  // a failed connection to a name with several addresses
+  if (error instanceof AggregateError) {
+    return error.errors.map(messageOf).join(", ");
+  }
+  return error instanceof Error ? error.message : String(error);
+};
 
 export const slug = (name: string) =>
   name

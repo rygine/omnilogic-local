@@ -63,6 +63,15 @@ const speedUnitOf = (value: unknown) => {
   throw new Error(`speed unit ${JSON.stringify(value)} is not rpm or percent`);
 };
 
+const trimmed = (value: unknown) =>
+  typeof value === "string" ? value.trim() : "";
+
+// a broker URL, mqtt when it names no scheme
+const brokerUrl = (value: unknown) => {
+  const url = trimmed(value);
+  return url === "" || url.includes("://") ? url : `mqtt://${url}`;
+};
+
 const brokerUrlFromSupervisor = async (token: string) => {
   const res = await fetch("http://supervisor/services/mqtt", {
     headers: { Authorization: `Bearer ${token}` },
@@ -91,15 +100,14 @@ export const loadSettings = async (
     if (!isRecord(parsed)) {
       throw new Error(`${optionsPath} is not an options object`);
     }
-    if (typeof parsed.host !== "string" || parsed.host.trim() === "") {
+    const host = trimmed(parsed.host);
+    if (host === "") {
       throw new Error("The controller address is not set");
     }
     return {
-      host: parsed.host,
+      host,
       mqttUrl:
-        typeof parsed.mqtt_url === "string" && parsed.mqtt_url !== ""
-          ? parsed.mqtt_url
-          : await brokerUrlFromSupervisor(token),
+        brokerUrl(parsed.mqtt_url) || (await brokerUrlFromSupervisor(token)),
       pollInterval: pollSeconds(parsed.poll_interval),
       diagnosticsInterval: diagnosticsSeconds(parsed.diagnostics_interval),
       logLevel:
@@ -111,11 +119,11 @@ export const loadSettings = async (
       diagnosticsDir: "/share/omnilogiclocal",
     };
   }
-  const host = env.OMNILOGIC_HOST;
+  const host = trimmed(env.OMNILOGIC_HOST);
   if (!host) {
     throw new Error("OMNILOGIC_HOST is not set");
   }
-  const mqttUrl = env.MQTT_URL;
+  const mqttUrl = brokerUrl(env.MQTT_URL);
   if (!mqttUrl) {
     throw new Error("MQTT_URL is not set");
   }

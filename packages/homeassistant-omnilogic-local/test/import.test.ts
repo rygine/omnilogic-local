@@ -258,6 +258,36 @@ describe("ScheduleImport", () => {
     expect(calls).toHaveLength(3);
   });
 
+  it("dismisses the notification once no schedule is enabled", async () => {
+    const { calls } = haApi(() => Response.json({}));
+    let xml = configXml();
+    const telemetry = telemetryFixture();
+    const { scheduleImport, omni } = await make({
+      config: () => xml,
+      telemetry,
+    });
+    await scheduleImport.notifySchedules();
+
+    xml = xml
+      .replaceAll("<enabled>1</enabled>", "<enabled>0</enabled>")
+      .replace(/<CHECKSUM>\d+/, "<CHECKSUM>2");
+    telemetry.backyard.configChksum = 2;
+    await omni.refresh();
+    await scheduleImport.notifySchedules();
+    await scheduleImport.notifySchedules();
+
+    expect(calls.map((c) => [c.url, JSON.parse(c.body)])).toEqual([
+      [
+        "http://ha/api/services/persistent_notification/create",
+        expect.objectContaining({ notification_id: "omnilogic_schedules" }),
+      ],
+      [
+        "http://ha/api/services/persistent_notification/dismiss",
+        { notification_id: "omnilogic_schedules" },
+      ],
+    ]);
+  });
+
   it("with disable_imported_schedules on, imports, disables the controller schedule, and leaves the automation on", async () => {
     const { calls, message } = haApi((method) =>
       method === "GET"
@@ -371,6 +401,25 @@ describe("ScheduleImport", () => {
     // the theme schedule 51 and the one-time schedule 52 are neither imported nor named
     expect(message()).not.toContain("Theme 77");
     expect(message()).not.toContain("Spa Blower");
+  });
+
+  it("leaves a schedule on the controller when Home Assistant cannot say whether its automation exists", async () => {
+    const { calls, message } = haApi((method) =>
+      method === "GET"
+        ? new Response("", { status: 502 })
+        : Response.json({ result: "ok" }),
+    );
+    const t = await make({ disableImportedSchedules: true });
+
+    await t.scheduleImport.import();
+
+    expect(
+      calls.filter((c) => c.method === "POST" && c.url.includes("/config/")),
+    ).toEqual([]);
+    expect(enables(t.sent)).toEqual([]);
+    expect(message()).toContain(
+      "Pool Filter Pump 10:00–18:00, every day, value 58: Home Assistant refused the automation request: 502",
+    );
   });
 
   it("by default imports automations turned off, leaves the controller schedules running, and reports them already imported when pressed again", async () => {
