@@ -37,7 +37,7 @@ export const presetMask = (preset: string): number | undefined => {
 export const toggleDay = (mask: number, index: number): number =>
   mask ^ (1 << index);
 
-// HH:MM, the format Mantine's TimeInput reads and writes
+// HH:MM, the value of a time input
 export const formatTime = (h: number, m: number): string =>
   `${pad2(h)}:${pad2(m)}`;
 
@@ -84,28 +84,33 @@ type ScheduleWindow = {
   enabled: boolean;
 };
 
-// enabled, today's bit set, and now inside the window (which may cross midnight)
-const isActiveNow = (
-  schedule: ScheduleWindow,
-  now: Date = new Date(),
-): boolean => {
-  if (!schedule.enabled) {
+// enabled and inside the window, which belongs to the day it starts on
+const isActiveNow = (schedule: ScheduleWindow, now: Date): boolean => {
+  // a sun-based window's clock times are not known here
+  if (
+    !schedule.enabled ||
+    isSunBased(schedule.startHour) ||
+    isSunBased(schedule.endHour)
+  ) {
     return false;
   }
   // getDay() counts from Sunday, the mask from Monday
-  const dayBit = 1 << ((now.getDay() + 6) % 7);
-  if ((schedule.daysActive & dayBit) === 0) {
-    return false;
-  }
+  const today = (now.getDay() + 6) % 7;
+  const runsOn = (day: number) => (schedule.daysActive & (1 << day)) !== 0;
   const cur = now.getHours() * 60 + now.getMinutes();
   const start = schedule.startHour * 60 + schedule.startMinute;
   const end = schedule.endHour * 60 + schedule.endMinute;
-  return end >= start ? cur >= start && cur < end : cur >= start || cur < end;
+  if (end >= start) {
+    return runsOn(today) && cur >= start && cur < end;
+  }
+  return (
+    (runsOn(today) && cur >= start) || (runsOn((today + 6) % 7) && cur < end)
+  );
 };
 
 type ScheduleStatus = "active" | "idle" | "off";
 
-// off when disabled, active when running now, idle otherwise
+// off when disabled, active when known to be running now, idle otherwise
 export const scheduleStatus = (
   schedule: ScheduleWindow,
   now: Date = new Date(),

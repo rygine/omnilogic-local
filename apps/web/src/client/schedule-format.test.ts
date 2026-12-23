@@ -133,6 +133,32 @@ describe("scheduleStatus", () => {
     expect(scheduleStatus(overnight, new Date(2024, 0, 1, 2, 0))).toBe("idle");
   });
 
+  it("counts the time after midnight toward the day the window started", () => {
+    const mondayNight = {
+      ...sched,
+      startHour: 22,
+      startMinute: 0,
+      endHour: 1,
+      endMinute: 0,
+      daysActive: 0b0000001,
+    };
+    expect(scheduleStatus(mondayNight, new Date(2024, 0, 2, 0, 30))).toBe(
+      "active",
+    );
+    expect(scheduleStatus(mondayNight, new Date(2024, 0, 1, 0, 30))).toBe(
+      "idle",
+    );
+  });
+
+  it("does not claim a sun-based window is running", () => {
+    const night = {
+      ...sched,
+      startHour: SCHEDULE_SUNSET_HOUR,
+      startMinute: SCHEDULE_SUNRISE_SUNSET_MINUTE,
+    };
+    expect(scheduleStatus(night, monday830)).toBe("idle");
+  });
+
   it("maps JS weekdays onto the Monday-first mask", () => {
     const sundayOnly = { ...sched, daysActive: 64 };
     const sunday830 = new Date(2024, 0, 7, 8, 30);
