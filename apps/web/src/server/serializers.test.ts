@@ -283,6 +283,7 @@ const filterSettingsConfig = {
   vspLowPumpSpeed: 58,
   vspMediumPumpSpeed: 80,
   vspHighPumpSpeed: 100,
+  primingEnabled: true,
   primingDuration: 120,
   freezeProtectEnable: true,
   freezeProtectTemp: 38,
@@ -406,6 +407,7 @@ describe("serializeWorld", () => {
       lastSpeed: 60,
       status: "On",
       busyForMs: null,
+      primingEnabled: true,
       speedRange: { min: 58, max: 100 },
     });
     expect(pool!.filters[0]!.settings).toEqual({

@@ -12,6 +12,7 @@ export const makeFilter = (
   lastSpeed: 58,
   status: "On",
   busyForMs: null,
+  primingEnabled: true,
   speedRange: { min: 58, max: 100 },
   rpm: 2000,
   rpmRange: { min: 2000, max: 3450 },

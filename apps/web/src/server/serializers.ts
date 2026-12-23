@@ -180,6 +180,8 @@ export type FilterDetail = {
   status: string;
   // how long the pumps refuse commands from this read, null when they accept them
   busyForMs: number | null;
+  // whether a start runs the priming first
+  primingEnabled: boolean;
   // the speed in percent
   speed: number;
   // the speed a bare turn-on resumes, 0 when the controller has none
@@ -617,6 +619,7 @@ export const detailFor = (
               // a pump started here reads as Starting until the controller has a word for it
               status: filterStarting ? "Starting" : filter.status,
               busyForMs: pumpsBusyForMs,
+              primingEnabled: filterConfig.primingEnabled,
               speed: filter.speed,
               lastSpeed: filter.lastSpeed,
               countdown: filter.onCountdown,

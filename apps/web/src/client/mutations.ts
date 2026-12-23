@@ -102,10 +102,10 @@ const notifyError = (error: unknown): void => {
   });
 };
 
-// when to re-read the world after a write, a valve or a light can take a minute to move
-const SETTLE_MS = [2_000, 12_000, 30_000, 60_000];
+// when to re-read the world after a write, each past the server's 10 s cache of the one before
+const SETTLE_MS = [2_000, 13_000, 30_000, 60_000];
 
-const useSettleReads = () => {
+export const useSettleReads = () => {
   const qc = useQueryClient();
   const { host, port } = useSettings();
   return () => {
@@ -179,7 +179,7 @@ const startedFilter = (f: FilterDetail, on: boolean): FilterDetail =>
         on: true,
         status: "Starting",
         busyForMs:
-          f.settings.primingDuration > 0
+          f.primingEnabled && f.settings.primingDuration > 0
             ? f.settings.primingDuration * 1000 + PRIMING_GRACE_MS
             : f.busyForMs,
       }
@@ -683,7 +683,7 @@ export const useSetPanelSetting = () => {
           prev === undefined
             ? prev
             : {
-                ...prev,
+                readAt: new Date().toISOString(),
                 value: { ...prev.value, [vars.setting]: vars.value },
               },
       );

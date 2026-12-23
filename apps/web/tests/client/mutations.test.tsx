@@ -12,6 +12,7 @@ import {
   useSetFilterSpeed,
   useSetHeaterEnable,
   useSetLightShow,
+  useSetPanelSetting,
   useSetSpillover,
   useStartCountdown,
 } from "@/client/mutations";
@@ -36,6 +37,10 @@ vi.mock("@/server/fns/bow", async (importOriginal) => ({
   setLightShow: vi.fn(() => Promise.resolve()),
   setSpillover: vi.fn(() => Promise.resolve()),
   startCountdown: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@/server/fns/panel", () => ({
+  getPanelSettings: vi.fn(),
+  setPanelSetting: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/server/fns/system", async (importOriginal) => ({
   ...(await importOriginal<typeof SystemFns>()),
@@ -290,6 +295,21 @@ describe("an off ends the device's countdown", () => {
   });
 });
 
+describe("useSetPanelSetting", () => {
+  it("dates the settings from the write", async () => {
+    const { qc, host, port, wrapper } = setup();
+    const key = queryKeys.panel(host, port);
+    const old = "2026-01-01T00:00:00.000Z";
+    qc.setQueryData(key, { value: { beeper: true }, readAt: old });
+    const { result } = renderHook(() => useSetPanelSetting(), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ setting: "beeper", value: false }),
+    );
+    expect(qc.getQueryData(key)).toMatchObject({ value: { beeper: false } });
+    expect(qc.getQueryData<{ readAt: string }>(key)?.readAt).not.toBe(old);
+  });
+});
+
 describe("useSetFilterSpeed", () => {
   it("patches the filter so its card row shows the new speed at once", async () => {
     const { wrapper, read } = setup();
@@ -415,6 +435,20 @@ describe("status words follow an on/off write", () => {
       speed.result.current.mutateAsync({ equipmentId: 3, speed: 80 }),
     );
     expect(running.read().bows[0]!.filters[0]).toMatchObject({
+      on: true,
+      busyForMs: null,
+    });
+  });
+
+  it("a pump that does not prime starts without the priming wait", async () => {
+    const stopped = makeFilter({ on: false, speed: 0, primingEnabled: false });
+    const { wrapper, read } = setup({
+      ...world,
+      bows: [{ ...bow, filters: [stopped] }],
+    });
+    const { result } = renderHook(() => useSetFilterSpeed(1), { wrapper });
+    await act(() => result.current.mutateAsync({ equipmentId: 3, speed: 80 }));
+    expect(read().bows[0]!.filters[0]).toMatchObject({
       on: true,
       busyForMs: null,
     });

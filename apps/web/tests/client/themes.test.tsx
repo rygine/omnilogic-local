@@ -76,6 +76,25 @@ describe("useActivateTheme", () => {
     ]);
   });
 
+  it("keeps re-reading the world while the equipment moves", async () => {
+    const { qc, result } = setup();
+    const reads = vi.spyOn(qc, "invalidateQueries");
+    const worldReads = () =>
+      reads.mock.calls.filter(([f]) => f?.queryKey?.[0] === "world").length;
+    await act(() =>
+      result.current.mutateAsync({ theme: themes[1]!, on: true }),
+    );
+    act(() => {
+      vi.advanceTimersByTime(20_000);
+    });
+    const early = worldReads();
+    expect(early).toBeGreaterThan(0);
+    act(() => {
+      vi.advanceTimersByTime(40_000);
+    });
+    expect(worldReads()).toBeGreaterThan(early);
+  });
+
   it("a stop clears the remembered countdown", async () => {
     const { result } = setup();
     await act(() =>

@@ -6,11 +6,8 @@ import {
   clearCountdownTimers,
   scheduleCountdownTimers,
 } from "@/client/countdown-timers";
-import {
-  READ_QUERY_DEFAULTS,
-  pollUntilFailure,
-  queryKeys,
-} from "@/client/queries";
+import { useSettleReads } from "@/client/mutations";
+import { READ_QUERY_DEFAULTS, pollUntilFailure } from "@/client/queries";
 import { formatDuration } from "@/client/schedule-format";
 import { useSettings } from "@/client/settings";
 import { createStoredValue, type StoredValue } from "@/client/stored";
@@ -98,6 +95,7 @@ export const useThemeCountdown = (themeId: number): ThemeCountdown | null => {
 export const useActivateTheme = () => {
   const settings = useSettings();
   const invalidate = useInvalidateThemes();
+  const settle = useSettleReads();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { theme: ThemeSummary; on: boolean; minutes?: number }) =>
@@ -148,9 +146,7 @@ export const useActivateTheme = () => {
     // running a theme moves equipment
     onSettled: () => {
       invalidate();
-      void qc.invalidateQueries({
-        queryKey: queryKeys.world(settings.host, settings.port),
-      });
+      settle();
     },
   });
 };
