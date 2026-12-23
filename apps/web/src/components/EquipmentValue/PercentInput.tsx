@@ -2,7 +2,7 @@ import { NumberInput } from "@mantine/core";
 
 import { inputNumber } from "@/client/number-input";
 
-// a 0–100% value
+// a 1–100% value
 export const PercentInput = ({
   label,
   value,
@@ -15,8 +15,9 @@ export const PercentInput = ({
   <NumberInput
     label={label}
     value={value}
-    min={0}
+    min={1}
     max={100}
+    allowDecimal={false}
     suffix="%"
     onChange={(v) => onChange(inputNumber(v, 0))}
   />
