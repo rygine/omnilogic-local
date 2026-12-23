@@ -75,6 +75,7 @@ export const LightControl = ({
               value={brightness}
               onChange={setBrightness}
               label={(v) => `${v}%`}
+              thumbLabel="Brightness"
               disabled={busy}
               mb="lg"
             />
@@ -88,6 +89,7 @@ export const LightControl = ({
               value={speed}
               onChange={setSpeed}
               label={(v) => light.speeds[v]}
+              thumbLabel="Speed"
               disabled={busy || !isShow}
               mb="lg"
             />

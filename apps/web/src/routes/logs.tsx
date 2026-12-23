@@ -218,6 +218,12 @@ const Logs = () => {
                 const errors = entry.errors ?? [];
                 const expandable = errors.length > 0;
                 const open = expandable && expanded.has(entry.id);
+                const operation = (
+                  <Group gap="xs" wrap="nowrap">
+                    <ResultDot entry={entry} />
+                    <span>{entry.op}</span>
+                  </Group>
+                );
                 return (
                   <Fragment key={entry.id}>
                     <Table.Tr
@@ -226,13 +232,19 @@ const Logs = () => {
                         cursor: expandable ? "pointer" : undefined,
                         // the error sits directly under its row
                         borderBottom: open ? "none" : undefined,
-                      }}
-                      aria-expanded={expandable ? open : undefined}>
+                      }}>
                       <Table.Td fw={600}>
-                        <Group gap="xs" wrap="nowrap">
-                          <ResultDot entry={entry} />
-                          <span>{entry.op}</span>
-                        </Group>
+                        {/* a click bubbles to the row */}
+                        {expandable ? (
+                          <UnstyledButton
+                            aria-expanded={open}
+                            fw={600}
+                            fz="inherit">
+                            {operation}
+                          </UnstyledButton>
+                        ) : (
+                          operation
+                        )}
                       </Table.Td>
                       {/* these take only their text's width */}
                       <Table.Td ta="right" ff="monospace" w={1} style={NOWRAP}>

@@ -31,9 +31,14 @@ export const TimeField = ({
         {label}
       </Text>
       {sun ? (
-        <TextInput readOnly value={mode === "sunrise" ? "Sunrise" : "Sunset"} />
+        <TextInput
+          aria-label={label}
+          readOnly
+          value={mode === "sunrise" ? "Sunrise" : "Sunset"}
+        />
       ) : (
         <TextInput
+          aria-label={label}
           type="time"
           value={time}
           onChange={(e) => onTimeChange(e.currentTarget.value)}
@@ -46,7 +51,8 @@ export const TimeField = ({
             variant={mode === "sunrise" ? "filled" : "subtle"}
             color={mode === "sunrise" ? "blue" : "gray"}
             onClick={() => onModeChange("sunrise")}
-            aria-label="Sunrise">
+            aria-label="Sunrise"
+            aria-pressed={mode === "sunrise"}>
             <SunHorizonIcon size={18} />
           </ActionIcon>
         </Tooltip>
@@ -55,7 +61,8 @@ export const TimeField = ({
             variant={mode === "sunset" ? "filled" : "subtle"}
             color={mode === "sunset" ? "blue" : "gray"}
             onClick={() => onModeChange("sunset")}
-            aria-label="Sunset">
+            aria-label="Sunset"
+            aria-pressed={mode === "sunset"}>
             <SunHorizonIcon size={18} className={styles.sunset} />
           </ActionIcon>
         </Tooltip>
@@ -64,7 +71,8 @@ export const TimeField = ({
             variant={mode === "clock" ? "filled" : "subtle"}
             color={mode === "clock" ? "blue" : "gray"}
             onClick={() => onModeChange("clock")}
-            aria-label="Custom time">
+            aria-label="Custom time"
+            aria-pressed={mode === "clock"}>
             <ClockIcon size={18} />
           </ActionIcon>
         </Tooltip>

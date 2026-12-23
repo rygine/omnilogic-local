@@ -25,6 +25,7 @@ export const PercentSlider = ({
         max={100}
         value={value}
         label={null}
+        thumbLabel={label}
         onChange={onChange}
       />
     </Stack>

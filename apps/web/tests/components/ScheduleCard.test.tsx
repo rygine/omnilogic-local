@@ -132,3 +132,17 @@ describe("ScheduleCard", () => {
     expect(sameLine(narrow.value, narrow.days)).toBe(false);
   });
 });
+
+it("names the active days for a screen reader", () => {
+  render(
+    wrap(
+      <ScheduleCard
+        schedule={{ ...schedule, daysActive: 0b1000101 }}
+        onSelect={vi.fn()}
+      />,
+    ),
+  );
+  expect(
+    screen.getByRole("img", { name: "Monday, Wednesday, Sunday" }),
+  ).toBeInTheDocument();
+});

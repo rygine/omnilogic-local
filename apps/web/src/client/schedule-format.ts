@@ -3,6 +3,16 @@ import { pad2 } from "@/client/format";
 // the days mask is Monday-first: bit 0 is Monday, bit 6 is Sunday
 export const WEEK_DAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
+export const WEEK_DAY_NAMES = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
 // mirrors the SDK's SCHEDULE_EVERY_DAY
 export const ALL_DAYS = 127;
 const WEEKDAYS = 0b0011111;
