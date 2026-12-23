@@ -487,6 +487,49 @@ describe("OmniLogicPlatform", () => {
     await api.shutdown();
   });
 
+  it("keeps the last water temperature across a restart and a host change", async () => {
+    const api = fakeApi();
+    const dir = mkdtempSync(join(tmpdir(), "omni-"));
+    api.api.user.storagePath = () => dir;
+    const start = async (host: string, waterTemp: number) => {
+      const t = testSession();
+      t.telemetry.bodiesOfWater[0]!.waterTemp = waterTemp;
+      new OmniLogicPlatform(
+        silentLog,
+        {
+          ...config,
+          controllers: [
+            {
+              host,
+              accessories: [
+                {
+                  id: "water1",
+                  type: "waterTemp",
+                  equipment: 1,
+                  name: "Pool Water",
+                },
+              ],
+            },
+          ],
+        },
+        api.api,
+        () => t.session,
+      );
+      await api.launch();
+      await api.shutdown();
+    };
+    await start("192.168.1.100", 84);
+    const water = api.registered[0]!.getService(Service.TemperatureSensor)!;
+    water.updateCharacteristic(Characteristic.CurrentTemperature, 0);
+    await start("192.168.1.101", WATER_TEMP_UNAVAILABLE);
+    expect(
+      read(
+        api.registered.at(-1)!.getService(Service.TemperatureSensor)!,
+        Characteristic.CurrentTemperature,
+      ),
+    ).toBeCloseTo(28.9, 1);
+  });
+
   it("resumes a saved heater timer after a restart and a host change", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const { api } = savedTimer(Date.now() + 5 * 60_000);

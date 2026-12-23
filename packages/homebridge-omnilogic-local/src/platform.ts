@@ -258,7 +258,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       wired.push({
         accessory,
         entry,
-        handle: this.#attach(c, accessory, session, entry, exposable),
+        handle: this.#attach(accessory, session, entry, exposable),
       });
     }
     this.#remove(
@@ -377,7 +377,6 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   }
 
   #attach(
-    c: ControllerConfig,
     accessory: PlatformAccessory,
     session: ControllerSession,
     entry: Accessory,
@@ -388,9 +387,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       service,
       session,
       log: this.#log,
-      readings: {
-        keep: (key, value) => this.#readings.keep(`${c.host}:${key}`, value),
-      },
+      readings: this.#readings,
     });
     const service = this.#service(
       accessory,
