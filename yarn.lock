@@ -1716,7 +1716,7 @@ __metadata:
   dependencies:
     "@homebridge/hap-nodejs": "npm:^2.3.1"
     "@homebridge/plugin-ui-utils": "npm:^2.3.1"
-    "@rygine/omnilogic-local-sdk": "npm:^1.0.0"
+    "@rygine/omnilogic-local-sdk": "npm:^1.0.1"
     "@types/node": "npm:^26.6.12"
     "@vitest/browser-playwright": "npm:^5.1.2"
     "@vitest/coverage-v8": "npm:^5.1.2"
@@ -1764,7 +1764,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@rygine/omnilogic-local-sdk@npm:^1.0.0, @rygine/omnilogic-local-sdk@workspace:*, @rygine/omnilogic-local-sdk@workspace:packages/omnilogic-local-sdk":
+"@rygine/omnilogic-local-sdk@npm:^1.0.0, @rygine/omnilogic-local-sdk@npm:^1.0.1, @rygine/omnilogic-local-sdk@workspace:*, @rygine/omnilogic-local-sdk@workspace:packages/omnilogic-local-sdk":
   version: 0.0.0-use.local
   resolution: "@rygine/omnilogic-local-sdk@workspace:packages/omnilogic-local-sdk"
   dependencies:
