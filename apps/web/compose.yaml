@@ -23,7 +23,7 @@ services:
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${PORT:-3000}:${PORT:-3000}"
     # if the controller's UDP replies are blocked, use network_mode: host and no ports
-    restart: on-failure:5
+    restart: unless-stopped
     stop_grace_period: 10s
     pids_limit: 256
     logging:
