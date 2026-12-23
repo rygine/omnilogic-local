@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@homebridge/plugin-ui-utils": "^2.3.1",
-    "@rygine/omnilogic-local-sdk": "^1.0.0"
+    "@rygine/omnilogic-local-sdk": "^1.0.1"
   },
   "devDependencies": {
     "@homebridge/hap-nodejs": "^2.3.1",
