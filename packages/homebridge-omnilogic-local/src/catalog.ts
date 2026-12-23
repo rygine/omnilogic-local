@@ -448,7 +448,7 @@ export const isTypeKey = (v: unknown): v is TypeKey =>
   typeof v === "string" && Object.hasOwn(CATALOG, v);
 
 // the types that fit a piece of equipment, in catalog order
-export const fitting = (eq: Exposable): TypeKey[] =>
+export const fittingTypes = (eq: Exposable): TypeKey[] =>
   Object.keys(CATALOG)
     .filter(isTypeKey)
     .filter(

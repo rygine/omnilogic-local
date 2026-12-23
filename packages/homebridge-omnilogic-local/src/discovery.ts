@@ -55,7 +55,7 @@ export type Exposable = {
 };
 
 // "Pool" + "Pool Lights" stays "Pool Lights"
-const named = (body: string, name: string): string =>
+const nameWithBody = (body: string, name: string): string =>
   name.toLowerCase().startsWith(body.toLowerCase()) ? name : `${body} ${name}`;
 
 type LightConfig = MSPConfig["backyard"]["colorLogicLights"][number];
@@ -129,14 +129,14 @@ export const discover = (
       kind: "airTemp",
       body: backyard.name,
       bodyId: backyard.systemId,
-      defaultName: named(backyard.name, "Air Temperature Sensor"),
+      defaultName: nameWithBody(backyard.name, "Air Temperature Sensor"),
     },
     ...backyard.colorLogicLights.map((l) =>
       lightEntry(
         l,
         backyard.name,
         backyard.systemId,
-        named(backyard.name, l.name),
+        nameWithBody(backyard.name, l.name),
         telemetry,
       ),
     ),
@@ -145,7 +145,7 @@ export const discover = (
         r,
         backyard.name,
         backyard.systemId,
-        named(backyard.name, r.name),
+        nameWithBody(backyard.name, r.name),
       ),
     ),
   ];
@@ -164,7 +164,7 @@ export const discover = (
         kind: "filter",
         body: b,
         bodyId,
-        defaultName: named(b, body.filter.name),
+        defaultName: nameWithBody(b, body.filter.name),
         ...pump,
       });
       if (
@@ -205,17 +205,19 @@ export const discover = (
         kind: "chlorinator",
         body: b,
         bodyId,
-        defaultName: named(b, body.chlorinator.name),
+        defaultName: nameWithBody(b, body.chlorinator.name),
         output: telemetry?.chlorinators.find(
           (c) => c.systemId === chlorinatorId,
         )?.timedPercent,
       });
     }
     for (const light of body.colorLogicLights) {
-      out.push(lightEntry(light, b, bodyId, named(b, light.name), telemetry));
+      out.push(
+        lightEntry(light, b, bodyId, nameWithBody(b, light.name), telemetry),
+      );
     }
     for (const relay of body.relays) {
-      out.push(relayEntry(relay, b, bodyId, named(b, relay.name)));
+      out.push(relayEntry(relay, b, bodyId, nameWithBody(b, relay.name)));
     }
     for (const pump of body.pumps) {
       out.push({
@@ -223,7 +225,7 @@ export const discover = (
         kind: "pump",
         body: b,
         bodyId,
-        defaultName: named(b, pump.name),
+        defaultName: nameWithBody(b, pump.name),
         ...pumpSpeeds(
           pump,
           pump.type,

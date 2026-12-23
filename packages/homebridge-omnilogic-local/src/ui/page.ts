@@ -2,7 +2,7 @@ import type { IHomebridgePluginUi } from "@homebridge/plugin-ui-utils";
 
 import {
   CATALOG,
-  fitting,
+  fittingTypes,
   isTypeKey,
   nameFor,
   type Field,
@@ -603,7 +603,7 @@ export const mount = async (root: HTMLElement) => {
       if (eq === undefined) {
         return;
       }
-      const types = fitting(eq);
+      const types = fittingTypes(eq);
       for (const k of types) {
         typeSelect.append(new Option(CATALOG[k].label, k));
       }

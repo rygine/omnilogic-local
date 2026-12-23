@@ -2,11 +2,11 @@ import {
   defer,
   deviceOf,
   enableHeater,
-  failed,
+  fail,
   forMinutes,
   guard,
   heaterTimer,
-  sent,
+  logSent,
   tempToShow,
   waterTemp,
   type Attach,
@@ -94,9 +94,9 @@ export const attachHeaterThermostat = (
           }
           await enableHeater(a, h, on);
         })
-        .catch((e: unknown) => failed(a, e, "enable"));
+        .catch((e: unknown) => fail(a, e, "enable"));
       target.updateValue(value);
-      sent(
+      logSent(
         a,
         on
           ? `${wanted.label.toLowerCase()}${arming ? forMinutes(opts.offAfter) : ""}`
@@ -110,9 +110,9 @@ export const attachHeaterThermostat = (
       const degrees = clampToRange(fromCelsius(Number(value)), range);
       await a.session
         .write(() => h.setSetPoint(degrees))
-        .catch((e: unknown) => failed(a, e, "set point"));
+        .catch((e: unknown) => fail(a, e, "set point"));
       defer(setPoint, toCelsius(degrees));
-      sent(a, `set point ${degrees}°F`);
+      logSent(a, `set point ${degrees}°F`);
     }),
   );
 
@@ -192,7 +192,7 @@ export const attachHeaterSwitch = (
         await enableHeater(a, h, turningOn);
       });
       on.updateValue(turningOn);
-      sent(
+      logSent(
         a,
         turningOn
           ? `on${setPoint === undefined ? "" : ` at ${setPoint}°F`}${arming ? forMinutes(opts.offAfter) : ""}`

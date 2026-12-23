@@ -8,12 +8,12 @@ import {
   coalesce,
   defer,
   deviceOf,
-  failed,
+  fail,
   forMinutes,
   guard,
   pumpOf,
-  sent,
-  speeds,
+  logSent,
+  speedSettings,
   startWindow,
   type Attach,
   type Handle,
@@ -37,8 +37,7 @@ const fitSpeed = (
     ? snapToPreset(percent, presets)
     : clampToRange(percent, range);
 
-// the pump's last speed, or its default speed when it has none
-const lastOrDefault = (
+const lastOrDefaultSpeed = (
   pump: Pump,
   defaultSpeed: number,
   fit = (percent: number) => percent,
@@ -54,7 +53,7 @@ export const attachFilter = (
   },
 ): Handle => {
   const { Characteristic } = a.hap;
-  const { speedType, range, presets, defaultSpeed } = speeds(
+  const { speedType, range, presets, defaultSpeed } = speedSettings(
     deviceOf(a, opts.bodyId, "filter"),
   );
   const on = a.service.getCharacteristic(Characteristic.On);
@@ -64,10 +63,10 @@ export const attachFilter = (
       : a.service.getCharacteristic(Characteristic.RotationSpeed);
   speed?.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
 
-  const wanted = (percent: number) =>
+  const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
 
-  const shown = startWindow(a, opts.bodyId);
+  const pumpStart = startWindow(a, opts.bodyId);
   const pumpId = deviceOf(a, opts.bodyId, "filter").equipmentId;
 
   const send = async (percent: number) => {
@@ -85,30 +84,31 @@ export const attachFilter = (
       })
       .catch((e: unknown) => {
         undo?.();
-        failed(a, e, "speed");
+        fail(a, e, "speed");
       });
     if (starting) {
-      shown.started(true);
-      if (shown.primingSeconds > 0) {
-        a.session.lockPumps(shown.primingSeconds);
+      pumpStart.started(true);
+      if (pumpStart.primingSeconds > 0) {
+        a.session.lockPumps(pumpStart.primingSeconds);
       }
     } else if (percent === 0) {
-      shown.stopped();
+      pumpStart.stopped();
     }
     on.updateValue(percent > 0);
     if (speed !== undefined && percent > 0) {
       defer(speed, percent);
     }
-    sent(a, percent > 0 ? `on at ${percent}%` : "off");
+    logSent(a, percent > 0 ? `on at ${percent}%` : "off");
   };
 
-  const chosen =
+  const chosenSpeed =
     opts.speedMode !== "switch"
       ? undefined
       : speedType === "single"
         ? range.max
         : startSpeed(opts.onSpeed, opts.onPercent, presets);
-  const whenOn = chosen === undefined ? undefined : clampToRange(chosen, range);
+  const onPercent =
+    chosenSpeed === undefined ? undefined : clampToRange(chosenSpeed, range);
 
   const start = async () => {
     const filter = deviceOf(a, opts.bodyId, "filter");
@@ -116,10 +116,10 @@ export const attachFilter = (
       return;
     }
     await send(
-      whenOn ??
+      onPercent ??
         (filter.isRunning
-          ? wanted(filter.speed)
-          : lastOrDefault(filter, defaultSpeed, wanted)),
+          ? targetSpeed(filter.speed)
+          : lastOrDefaultSpeed(filter, defaultSpeed, targetSpeed)),
     );
   };
 
@@ -132,12 +132,14 @@ export const attachFilter = (
   );
 
   on.onSet(guard(a, (value) => queue({ on: value === true })));
-  speed?.onSet(guard(a, (value) => queue({ percent: wanted(Number(value)) })));
+  speed?.onSet(
+    guard(a, (value) => queue({ percent: targetSpeed(Number(value)) })),
+  );
 
   return {
     update: () => {
       const filter = deviceOf(a, opts.bodyId, "filter");
-      on.updateValue(shown.isOn(filter.isRunning || filter.isPriming));
+      on.updateValue(pumpStart.isOn(filter.isRunning || filter.isPriming));
       if (speed !== undefined && filter.isRunning) {
         speed.updateValue(clampToRange(filter.speed, range));
       }
@@ -154,7 +156,7 @@ export const attachPump = (a: Attach, opts: { pumpId: number }): Handle => {
         pump().setSpeed(value === true ? pump().lastSpeed || 100 : 0),
       );
       on.updateValue(value === true);
-      sent(a, value === true ? "on" : "off");
+      logSent(a, value === true ? "on" : "off");
     }),
   );
   return { update: () => on.updateValue(pump().isRunning) };
@@ -166,15 +168,15 @@ export const attachPumpFan = (
 ): Handle => {
   const { Characteristic } = a.hap;
   const pump = () => pumpOf(a, opts.pumpId);
-  const { range, presets, defaultSpeed } = speeds(pump());
+  const { range, presets, defaultSpeed } = speedSettings(pump());
   const on = a.service.getCharacteristic(Characteristic.On);
   const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
   speed.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
 
-  const wanted = (percent: number) =>
+  const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
 
-  const run = async (percent: number) => {
+  const send = async (percent: number) => {
     let undo: (() => void) | undefined;
     await a.session
       .write(() => {
@@ -183,13 +185,13 @@ export const attachPumpFan = (
       })
       .catch((e: unknown) => {
         undo?.();
-        failed(a, e, "speed");
+        fail(a, e, "speed");
       });
     on.updateValue(percent > 0);
     if (percent > 0) {
       defer(speed, percent);
     }
-    sent(a, percent > 0 ? `on at ${percent}%` : "off");
+    logSent(a, percent > 0 ? `on at ${percent}%` : "off");
   };
 
   const start = async () => {
@@ -197,20 +199,24 @@ export const attachPumpFan = (
     if (isRunning && !a.session.stopping(opts.pumpId)) {
       return;
     }
-    await run(
-      isRunning ? wanted(current) : lastOrDefault(pump(), defaultSpeed, wanted),
+    await send(
+      isRunning
+        ? targetSpeed(current)
+        : lastOrDefaultSpeed(pump(), defaultSpeed, targetSpeed),
     );
   };
 
   const queue = coalesce((p) =>
     p.on === false
-      ? run(0)
+      ? send(0)
       : p.percent !== undefined
-        ? run(p.percent)
+        ? send(p.percent)
         : start(),
   );
   on.onSet(guard(a, (value) => queue({ on: value === true })));
-  speed.onSet(guard(a, (value) => queue({ percent: wanted(Number(value)) })));
+  speed.onSet(
+    guard(a, (value) => queue({ percent: targetSpeed(Number(value)) })),
+  );
 
   return {
     update: () => {
@@ -222,19 +228,19 @@ export const attachPumpFan = (
   };
 };
 
-// the pump's speed while the valves are in spillover, 0 otherwise
-const speedOf = (a: Attach, bodyId: number): number => {
+// 0 while the valves are out of spillover
+const spilloverSpeed = (a: Attach, bodyId: number): number => {
   const body = a.session.omni.backyard.body(bodyId);
   return body?.spilloverOn === true ? (body.filter?.speed ?? 0) : 0;
 };
 
 // the shared pump in the spillover valve position
 const spillover = (a: Attach, bodyId: number) => {
-  const shown = startWindow(a, bodyId);
+  const pumpStart = startWindow(a, bodyId);
   return {
     // a speed, 0 for off
     send: async (percent: number, offAfter?: number) => {
-      const starting = percent > 0 && speedOf(a, bodyId) === 0;
+      const starting = percent > 0 && spilloverSpeed(a, bodyId) === 0;
       const priming = percent > 0 && deviceOf(a, bodyId, "filter").speed === 0;
       await a.session
         .write(() => {
@@ -249,17 +255,17 @@ const spillover = (a: Attach, bodyId: number) => {
               : timerParams()),
           });
         })
-        .catch((e: unknown) => failed(a, e));
+        .catch((e: unknown) => fail(a, e));
       if (starting) {
-        shown.started(priming);
+        pumpStart.started(priming);
       } else if (percent === 0) {
-        shown.stopped();
+        pumpStart.stopped();
       }
-      if (priming && shown.primingSeconds > 0) {
-        a.session.lockPumps(shown.primingSeconds);
+      if (priming && pumpStart.primingSeconds > 0) {
+        a.session.lockPumps(pumpStart.primingSeconds);
       }
     },
-    isOn: (current: number) => shown.isOn(current > 0),
+    isOn: (current: number) => pumpStart.isOn(current > 0),
   };
 };
 
@@ -268,7 +274,7 @@ export const attachSpilloverFan = (
   opts: { bodyId: number; speedMode: "presets" | "percent"; offAfter?: number },
 ): Handle => {
   const { Characteristic } = a.hap;
-  const { range, presets, defaultSpeed } = speeds(
+  const { range, presets, defaultSpeed } = speedSettings(
     deviceOf(a, opts.bodyId, "filter"),
   );
   const pump = spillover(a, opts.bodyId);
@@ -276,40 +282,42 @@ export const attachSpilloverFan = (
   const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
   speed.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
 
-  const wanted = (percent: number) =>
+  const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
 
-  const run = async (percent: number) => {
+  const send = async (percent: number) => {
     await pump.send(percent, opts.offAfter);
     on.updateValue(percent > 0);
     if (percent > 0) {
       defer(speed, percent);
     }
-    sent(
+    logSent(
       a,
       percent > 0 ? `on at ${percent}%${forMinutes(opts.offAfter)}` : "off",
     );
   };
 
   const queue = coalesce((p) =>
-    run(
+    send(
       p.on === false
         ? 0
         : (p.percent ??
-            (speedOf(a, opts.bodyId) ||
-              lastOrDefault(
+            (spilloverSpeed(a, opts.bodyId) ||
+              lastOrDefaultSpeed(
                 deviceOf(a, opts.bodyId, "filter"),
                 defaultSpeed,
-                wanted,
+                targetSpeed,
               ))),
     ),
   );
   on.onSet(guard(a, (value) => queue({ on: value === true })));
-  speed.onSet(guard(a, (value) => queue({ percent: wanted(Number(value)) })));
+  speed.onSet(
+    guard(a, (value) => queue({ percent: targetSpeed(Number(value)) })),
+  );
 
   return {
     update: () => {
-      const current = speedOf(a, opts.bodyId);
+      const current = spilloverSpeed(a, opts.bodyId);
       on.updateValue(pump.isOn(current));
       if (current > 0) {
         speed.updateValue(clampToRange(current, range));
@@ -328,11 +336,11 @@ export const attachSpilloverSwitch = (
   },
 ): Handle => {
   const on = a.service.getCharacteristic(a.hap.Characteristic.On);
-  const { speedType, range, presets, defaultSpeed } = speeds(
+  const { speedType, range, presets, defaultSpeed } = speedSettings(
     deviceOf(a, opts.bodyId, "filter"),
   );
   const pump = spillover(a, opts.bodyId);
-  const chosen =
+  const chosenSpeed =
     speedType === "single"
       ? range.max
       : startSpeed(opts.onSpeed, opts.onPercent, presets);
@@ -342,19 +350,24 @@ export const attachSpilloverSwitch = (
       const percent =
         value === true
           ? clampToRange(
-              chosen ??
-                lastOrDefault(deviceOf(a, opts.bodyId, "filter"), defaultSpeed),
+              chosenSpeed ??
+                lastOrDefaultSpeed(
+                  deviceOf(a, opts.bodyId, "filter"),
+                  defaultSpeed,
+                ),
               range,
             )
           : 0;
       await pump.send(percent, opts.offAfter);
       on.updateValue(percent > 0);
-      sent(
+      logSent(
         a,
         percent > 0 ? `on at ${percent}%${forMinutes(opts.offAfter)}` : "off",
       );
     }),
   );
 
-  return { update: () => on.updateValue(pump.isOn(speedOf(a, opts.bodyId))) };
+  return {
+    update: () => on.updateValue(pump.isOn(spilloverSpeed(a, opts.bodyId))),
+  };
 };

@@ -2,7 +2,7 @@ import {
   forMinutes,
   guard,
   relayOf,
-  sent,
+  logSent,
   type Attach,
   type Handle,
 } from "@/accessories/attach";
@@ -26,7 +26,7 @@ export const attachRelaySwitch = (
           : r.setCountdownTime(opts.offAfter);
       });
       on.updateValue(value === true);
-      sent(a, value === true ? `on${forMinutes(opts.offAfter)}` : "off");
+      logSent(a, value === true ? `on${forMinutes(opts.offAfter)}` : "off");
     }),
   );
   return { update: () => on.updateValue(relay().isOn) };
@@ -52,7 +52,7 @@ export const attachThemeSwitch = (
         );
       });
       on.updateValue(value === true);
-      sent(a, value === true ? `run${forMinutes(opts.offAfter)}` : "stop");
+      logSent(a, value === true ? `run${forMinutes(opts.offAfter)}` : "stop");
     }),
   );
   return {

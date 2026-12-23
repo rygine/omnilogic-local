@@ -12,7 +12,7 @@ import {
   label,
   lightOf,
   lightSender,
-  sent,
+  logSent,
   type Attach,
   type Handle,
   type OnAndLevel,
@@ -99,7 +99,7 @@ export const attachLight = (
         defer(brightness, p.brightness);
       }
       on.updateValue(true);
-      sent(
+      logSent(
         a,
         p.brightness === undefined
           ? `show ${name}`
@@ -110,7 +110,7 @@ export const attachLight = (
     if (p.on) {
       await send("SetUIEquipmentCmd", { isOn: 1, ...offTimer(true) }, "power");
       on.updateValue(true);
-      sent(a, `on${forMinutes(opts.offAfter)}`);
+      logSent(a, `on${forMinutes(opts.offAfter)}`);
     }
   };
 
@@ -149,7 +149,7 @@ export const attachLight = (
       dropped.forEach((w) => w.resolve());
       await send("SetUIEquipmentCmd", { isOn: 0 }, "power");
       on.updateValue(false);
-      sent(a, "off");
+      logSent(a, "off");
     }),
   );
   brightness?.onSet(
@@ -228,7 +228,7 @@ export const attachLightSwitch = (
         "power",
       );
       on.updateValue(value === true);
-      sent(
+      logSent(
         a,
         value === true
           ? `on with ${showName()}${forMinutes(opts.offAfter)}`
@@ -273,7 +273,7 @@ export const attachLightDimmer = (
         "power",
       );
       on.updateValue(false);
-      sent(a, "off");
+      logSent(a, "off");
       return;
     }
     const level = part.percent ?? light().brightness ?? 100;
@@ -295,7 +295,7 @@ export const attachLightDimmer = (
     );
     on.updateValue(true);
     defer(brightness, level);
-    sent(
+    logSent(
       a,
       `${showName()} at ${level}%${wasOff ? forMinutes(opts.offAfter) : ""}`,
     );

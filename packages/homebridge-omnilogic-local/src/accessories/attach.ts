@@ -30,8 +30,10 @@ export type Attach = {
   readings: Pick<Readings, "keep">;
 };
 
-// push the controller's current values to HomeKit
-export type Handle = { update: () => void };
+export type Handle = {
+  // pushes the controller's current values to HomeKit
+  update: () => void;
+};
 
 // the accessory's name as HomeKit shows it
 export const label = (a: Attach): string => {
@@ -40,19 +42,19 @@ export const label = (a: Attach): string => {
 };
 
 // the error and every cause under it
-const describe = (error: unknown): string =>
+const errorText = (error: unknown): string =>
   error instanceof Error && error.cause !== undefined
-    ? `${String(error)} (${describe(error.cause)})`
+    ? `${String(error)} (${errorText(error.cause)})`
     : String(error);
 
-export const failed = (a: Attach, error: unknown, what = ""): never => {
+export const fail = (a: Attach, error: unknown, what = ""): never => {
   a.log.warn(
-    `${[label(a), what].filter(Boolean).join(" ")} failed, the tile reverts: ${describe(error)}`,
+    `${[label(a), what].filter(Boolean).join(" ")} failed, the tile reverts: ${errorText(error)}`,
   );
   throw new a.hap.HapStatusError(a.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
 };
 
-// wrap a handler in a try/catch that logs on error and reverts the tile
+// a handler that logs its errors and reverts the tile
 export const guard =
   (a: Attach, handler: (value: CharacteristicValue) => Promise<void>) =>
   async (value: CharacteristicValue): Promise<void> => {
@@ -62,12 +64,12 @@ export const guard =
       if (e instanceof a.hap.HapStatusError) {
         throw e;
       }
-      failed(a, e);
+      fail(a, e);
     }
   };
 
 // logs a change from HomeKit that the controller acknowledged
-export const sent = (a: Attach, what: string): void => {
+export const logSent = (a: Attach, what: string): void => {
   a.log.info(`${label(a)}: ${what}`);
 };
 
@@ -79,7 +81,7 @@ export const minutes = (n: number): string =>
 export const forMinutes = (n: number | undefined): string =>
   n === undefined ? "" : ` for ${minutes(n)}`;
 
-// replaces the value HomeKit sent with this one, after hap-nodejs has stored it
+// replaces the value HomeKit sent
 export const defer = (
   characteristic: Characteristic,
   value: CharacteristicValue,
@@ -144,7 +146,7 @@ export const lightSender = (a: Attach, lightId: number) => {
           await command();
           sentSinceRead = true;
         })
-        .catch((e: unknown) => failed(a, e, what));
+        .catch((e: unknown) => fail(a, e, what));
     },
     read: () => {
       sentSinceRead = false;
@@ -164,7 +166,7 @@ export const deviceOf = <K extends "filter" | "heater" | "chlorinator">(
   return device;
 };
 
-export const speeds = (
+export const speedSettings = (
   pump: Pump,
 ): {
   speedType: SpeedType;
@@ -197,7 +199,6 @@ export const waterTemp = (a: Attach, bodyId: number): number | undefined => {
     .find((t) => t !== undefined);
 };
 
-// the live reading, else 0°F or the last reading when there is none
 export const tempToShow = (
   liveTemp: number | undefined,
   lastTemp: number | undefined,
@@ -212,36 +213,37 @@ export type OnAndLevel = { on?: boolean; percent?: number };
 export const coalesce = (
   apply: (part: OnAndLevel) => Promise<void>,
 ): ((part: OnAndLevel) => Promise<void>) => {
-  let pending: OnAndLevel | null = null;
-  let waiting: { resolve: () => void; reject: (e: unknown) => void }[] = [];
+  let pendingPart: OnAndLevel | null = null;
+  let waitingCallers: { resolve: () => void; reject: (e: unknown) => void }[] =
+    [];
   return (part) =>
     new Promise((resolve, reject) => {
-      const first = pending === null;
-      pending = { ...pending, ...part };
-      waiting.push({ resolve, reject });
+      const first = pendingPart === null;
+      pendingPart = { ...pendingPart, ...part };
+      waitingCallers.push({ resolve, reject });
       if (!first) {
         return;
       }
       setImmediate(() => {
-        const p = pending ?? {};
-        pending = null;
-        const settling = waiting;
-        waiting = [];
+        const p = pendingPart ?? {};
+        pendingPart = null;
+        const settlingCallers = waitingCallers;
+        waitingCallers = [];
         apply(p).then(
-          () => settling.forEach((w) => w.resolve()),
-          (e: unknown) => settling.forEach((w) => w.reject(e)),
+          () => settlingCallers.forEach((w) => w.resolve()),
+          (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
         );
       });
     });
 };
 
-// a heater's off timer, canceled once the heater is seen off
+// a heater's off timer
 export const heaterTimer = (
   a: Attach,
   heaterId: number,
   autoOff: AutoOff | undefined,
 ) => ({
-  // before the write, returns true when turning on started the timer
+  // true when turning on started the timer
   sending: (on: boolean, enabled: boolean): boolean => {
     const arming = on && (!enabled || a.session.stopping(heaterId));
     a.session.sending(heaterId, on);
@@ -253,12 +255,11 @@ export const heaterTimer = (
   read: (enabled: boolean) => {
     const current = a.session.seen(heaterId, enabled);
     if (current && !enabled && autoOff?.(false) === true) {
-      sent(a, "timer canceled, the heater is off");
+      logSent(a, "timer canceled, the heater is off");
     }
   },
 });
 
-// enables or disables a heater, unless an off followed the on
 export const enableHeater = (a: Attach, heater: Heater, on: boolean) => {
   if (on && a.session.stopping(heater.equipmentId)) {
     throw new Error("turned off before it turned on");
@@ -266,7 +267,7 @@ export const enableHeater = (a: Attach, heater: Heater, on: boolean) => {
   return heater.setEnabled(on);
 };
 
-// shows a pump as on from the moment a start is sent until the controller reports it running
+// counts a starting pump as on
 export const startWindow = (a: Attach, bodyId: number) => {
   const primingSeconds = a.session.primingSeconds(
     deviceOf(a, bodyId, "filter").equipmentId,
