@@ -3,6 +3,8 @@ import { SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import { favoritableDevices, type FavoriteTarget } from "@/client/favorites";
 import { useAddFavorite } from "@/client/mutations";
 import { useBows, useFavorites } from "@/client/queries";
+import { LoadError } from "@/components/LoadError/LoadError";
+import { SectionsSkeleton } from "@/components/Skeletons/SectionsSkeleton";
 
 import styles from "./FavoritePicker.module.css";
 
@@ -12,10 +14,26 @@ export const FavoritePicker = ({ onDone }: { onDone: () => void }) => {
   const favorites = useFavorites();
   const addMut = useAddFavorite();
 
-  const picks =
-    bows.data && favorites.data
-      ? favoritableDevices(favorites.data, bows.data)
-      : [];
+  if (bows.isPending || favorites.isPending) {
+    return (
+      <SectionsSkeleton
+        sections={1}
+        cards={4}
+        cardHeight={56}
+        cols={{ base: 1, xs: 2 }}
+      />
+    );
+  }
+  // both are parts of the one world read
+  if (bows.data === undefined || favorites.data === undefined) {
+    return (
+      <LoadError
+        onRetry={() => void bows.refetch()}
+        retrying={bows.isFetching}
+      />
+    );
+  }
+  const picks = favoritableDevices(favorites.data, bows.data);
 
   const add = (target: FavoriteTarget) =>
     addMut.mutate(target, { onSuccess: onDone });

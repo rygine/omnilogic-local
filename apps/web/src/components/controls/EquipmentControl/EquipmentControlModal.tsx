@@ -9,6 +9,7 @@ import { SuperchlorinatePage } from "@/components/controls/ChlorinatorControl/Su
 import { DiagnosticsTargetContext } from "@/components/controls/DiagnosticsPanel/DiagnosticsTargetContext";
 import { EquipmentControl } from "@/components/controls/EquipmentControl/EquipmentControl";
 import { FavoriteStar } from "@/components/FavoriteStar/FavoriteStar";
+import { LoadError } from "@/components/LoadError/LoadError";
 import { ResponsiveModal } from "@/components/Modal/ResponsiveModal";
 import { SectionsSkeleton } from "@/components/Skeletons/SectionsSkeleton";
 import { SPILLOVER_FAVORITE_DATA } from "@/shared/spillover";
@@ -129,6 +130,14 @@ export const EquipmentControlModal = ({
         <SectionsSkeleton sections={1} cards={2} cardHeight={64} cols={1} />
       );
     }
+    if (bows.data === undefined) {
+      return (
+        <LoadError
+          onRetry={() => void bows.refetch()}
+          retrying={bows.isFetching}
+        />
+      );
+    }
     if (!selection || !bow) {
       return <Text c="dimmed">This equipment is no longer available.</Text>;
     }
@@ -160,8 +169,7 @@ export const EquipmentControlModal = ({
     <ResponsiveModal
       size={wide ? "md" : "auto"}
       title={title}
-      onExited={onExited}
-      closeButton>
+      onExited={onExited}>
       {body()}
     </ResponsiveModal>
   );

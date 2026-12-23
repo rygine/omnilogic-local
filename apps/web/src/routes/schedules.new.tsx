@@ -5,6 +5,7 @@ import { useBows } from "@/client/queries";
 import { scheduleTargets } from "@/client/schedule-targets";
 import { useThemes } from "@/client/themes";
 import { ScheduleCreate } from "@/components/controls/ScheduleControl/ScheduleCreate";
+import { LoadError } from "@/components/LoadError/LoadError";
 import { useModalClose } from "@/components/Modal/modal-state";
 import { ResponsiveModal } from "@/components/Modal/ResponsiveModal";
 import { SectionsSkeleton } from "@/components/Skeletons/SectionsSkeleton";
@@ -31,10 +32,17 @@ const NewScheduleBody = () => {
   if (bows.isPending || themes.isPending) {
     return <SectionsSkeleton sections={1} cards={2} cardHeight={64} cols={1} />;
   }
-  const targets = bows.data ? scheduleTargets(bows.data, themes.data) : [];
+  if (bows.data === undefined) {
+    return (
+      <LoadError
+        onRetry={() => void bows.refetch()}
+        retrying={bows.isFetching}
+      />
+    );
+  }
   return (
     <ScheduleCreate
-      targets={targets}
+      targets={scheduleTargets(bows.data, themes.data)}
       initialEquipmentId={equipment}
       initialType={type}
       onDone={close}

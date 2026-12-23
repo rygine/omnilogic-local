@@ -12,8 +12,15 @@ import type * as Themes from "@/client/themes";
 import { ThemeModal } from "@/components/ThemeModal/ThemeModal";
 import type { ThemeSummary } from "@/server/serializers";
 
-const themes: { isPending: boolean; data: ThemeSummary[] | undefined } = {
+const themes: {
+  isPending: boolean;
+  isFetching: boolean;
+  refetch: () => void;
+  data: ThemeSummary[] | undefined;
+} = {
   isPending: false,
+  isFetching: false,
+  refetch: vi.fn(),
   data: [
     {
       id: 26,
@@ -155,5 +162,15 @@ describe("ThemeModal", () => {
   it("says so when the theme is gone", () => {
     r(<ThemeModal themeId={99} onExited={vi.fn()} />);
     expect(screen.getByText(/no longer available/i)).toBeInTheDocument();
+  });
+
+  it("offers a retry after a failed first read", () => {
+    const { data } = themes;
+    themes.data = undefined;
+    r(<ThemeModal themeId={26} onExited={vi.fn()} />);
+    themes.data = data;
+    expect(screen.queryByText(/no longer available/i)).toBeNull();
+    screen.getByRole("button", { name: "Try again" }).click();
+    expect(themes.refetch).toHaveBeenCalledOnce();
   });
 });

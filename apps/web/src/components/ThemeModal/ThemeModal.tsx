@@ -28,6 +28,7 @@ import { DurationPicker } from "@/components/controls/CountdownTimer/DurationPic
 import { PowerButton } from "@/components/controls/PowerButton/PowerButton";
 import { EquipmentTable } from "@/components/EquipmentList/EquipmentList";
 import { FavoriteStar } from "@/components/FavoriteStar/FavoriteStar";
+import { LoadError } from "@/components/LoadError/LoadError";
 import { useModalClose, useModalDirty } from "@/components/Modal/modal-state";
 import { ResponsiveModal } from "@/components/Modal/ResponsiveModal";
 import { SectionsSkeleton } from "@/components/Skeletons/SectionsSkeleton";
@@ -85,6 +86,11 @@ export const ThemeModal = ({
     <ResponsiveModal title={title} onExited={onExited} size="md">
       {themes.isPending ? (
         <SectionsSkeleton sections={1} cards={2} cardHeight={40} cols={1} />
+      ) : themes.data === undefined ? (
+        <LoadError
+          onRetry={() => void themes.refetch()}
+          retrying={themes.isFetching}
+        />
       ) : theme === undefined ? (
         <Text c="dimmed">This theme is no longer available.</Text>
       ) : (

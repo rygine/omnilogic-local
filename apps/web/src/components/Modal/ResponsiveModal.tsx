@@ -16,15 +16,12 @@ export const ResponsiveModal = ({
   title,
   onExited,
   size = "lg",
-  closeButton = false,
   children,
 }: {
   title: ReactNode;
   // called once the exit animation finishes: navigate to the parent here
   onExited: () => void;
   size?: string;
-  // the top-right ✕, which closes even while an edit is unapplied
-  closeButton?: boolean;
   children: ReactNode;
 }) => {
   const isMobile = useMediaQuery("(max-width: 48em)");
@@ -60,10 +57,10 @@ export const ResponsiveModal = ({
           centered={!isMobile}
           fullScreen={isMobile}
           size={size}
-          // Esc and the backdrop dismiss only while nothing is edited
+          // Esc and the backdrop dismiss only while nothing is edited, the ✕ always
           closeOnEscape={!dirty}
           closeOnClickOutside={!dirty}
-          withCloseButton={closeButton}
+          closeButtonProps={{ "aria-label": "Close" }}
           classNames={{ title: styles.title }}
           transitionProps={{
             onExited: handleExited,

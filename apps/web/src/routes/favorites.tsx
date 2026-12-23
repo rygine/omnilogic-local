@@ -82,13 +82,21 @@ const Favorites = () => {
             );
           })}
           <Section title="Themes" empty="theme favorites">
-            {themeRows.map((row) => (
-              <ThemeCard
-                key={row.indexId}
-                theme={row.theme}
-                onSelect={() => openDevice(row.theme.id)}
-              />
-            ))}
+            {themes.data === undefined
+              ? [
+                  <LoadError
+                    key="error"
+                    onRetry={() => void themes.refetch()}
+                    retrying={themes.isFetching}
+                  />,
+                ]
+              : themeRows.map((row) => (
+                  <ThemeCard
+                    key={row.indexId}
+                    theme={row.theme}
+                    onSelect={() => openDevice(row.theme.id)}
+                  />
+                ))}
           </Section>
         </Stack>
       )}

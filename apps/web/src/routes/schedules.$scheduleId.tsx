@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { useSchedules } from "@/client/queries";
 import { ScheduleControl } from "@/components/controls/ScheduleControl/ScheduleControl";
+import { LoadError } from "@/components/LoadError/LoadError";
 import { useModalClose } from "@/components/Modal/modal-state";
 import { ResponsiveModal } from "@/components/Modal/ResponsiveModal";
 import { SectionsSkeleton } from "@/components/Skeletons/SectionsSkeleton";
@@ -42,6 +43,8 @@ const EditSchedule = () => {
       onExited={() => void navigate({ to: "/schedules" })}>
       {q.isPending ? (
         <SectionsSkeleton sections={1} cards={2} cardHeight={64} cols={1} />
+      ) : q.data === undefined ? (
+        <LoadError onRetry={() => void q.refetch()} retrying={q.isFetching} />
       ) : schedule ? (
         <EditBody schedule={schedule} />
       ) : (

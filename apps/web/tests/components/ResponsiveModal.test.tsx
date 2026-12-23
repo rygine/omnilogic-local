@@ -92,4 +92,18 @@ describe("ResponsiveModal", () => {
     expect(onExited).not.toHaveBeenCalled();
     expect(screen.getByText("Filter")).toBeInTheDocument();
   });
+
+  it("closes from the ✕ even with an edit unapplied", async () => {
+    const onExited = vi.fn();
+    render(
+      <MantineProvider>
+        <ResponsiveModal title="Filter" onExited={onExited}>
+          <Editable />
+        </ResponsiveModal>
+      </MantineProvider>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(onExited).toHaveBeenCalledOnce());
+  });
 });

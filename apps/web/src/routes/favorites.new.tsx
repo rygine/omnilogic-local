@@ -10,7 +10,6 @@ const NewFavorite = () => {
     <ResponsiveModal
       size="md"
       title="Add favorite"
-      closeButton
       onExited={() => void navigate({ to: "/favorites" })}>
       <NewFavoriteBody />
     </ResponsiveModal>

@@ -10,9 +10,16 @@ import { EquipmentControlModal } from "@/components/controls/EquipmentControl/Eq
 import type { BowDetail } from "@/server/serializers";
 
 // what the modal reads off the world query
-const bows: { isPending: boolean; data: BowDetail[] | undefined } = {
+const bows: {
+  isPending: boolean;
+  data: BowDetail[] | undefined;
+  isFetching: boolean;
+  refetch: () => void;
+} = {
   isPending: true,
   data: undefined,
+  isFetching: false,
+  refetch: vi.fn(),
 };
 
 vi.mock("@/client/queries", async (importOriginal) => ({
@@ -51,5 +58,15 @@ describe("EquipmentControlModal", () => {
     r(<EquipmentControlModal equipmentId={3} onExited={vi.fn()} />);
 
     expect(missing()).toBeInTheDocument();
+  });
+
+  it("offers a retry after a failed first read, not the missing notice", () => {
+    bows.isPending = false;
+    bows.data = undefined;
+    r(<EquipmentControlModal equipmentId={3} onExited={vi.fn()} />);
+
+    expect(missing()).toBeNull();
+    screen.getByRole("button", { name: "Try again" }).click();
+    expect(bows.refetch).toHaveBeenCalledOnce();
   });
 });
