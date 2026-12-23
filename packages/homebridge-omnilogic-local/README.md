@@ -5,11 +5,11 @@ internet or cloud login required.
 
 ## Features
 
-- Filter pumps as fans with a speed slider or switches
+- Filter and auxiliary pumps as fans with a speed slider or switches
 - Heaters as thermostats or switches, with an optional turn-off timer
 - Chlorinators and spillover as fans or switches
 - Lights with color and brightness, in one color, or as show switches
-- Auxiliary pumps, relays, and themes as switches
+- Relays and themes as switches
 - Water and air temperature sensors
 - A settings page that discovers your equipment
 

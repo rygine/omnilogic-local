@@ -40,8 +40,8 @@ const heater: Exposable = {
 };
 
 describe("catalog", () => {
-  it("lists sixteen types, each fitting one discovered kind", () => {
-    expect(Object.keys(CATALOG).length).toBe(16);
+  it("lists seventeen types, each fitting one discovered kind", () => {
+    expect(Object.keys(CATALOG).length).toBe(17);
     expect(fitting(filter)).toEqual(["filterFan", "filterSwitch"]);
     expect(fitting(light)).toEqual(["light", "lightSwitch"]);
     expect(fitting({ ...light, omniDirect: true })).toEqual([
@@ -67,6 +67,12 @@ describe("catalog", () => {
       "voodoo lounge, 2x speed, brightness slider · turns off after 1 hour",
     );
     expect(fitting(water)).toEqual(["waterTemp"]);
+  });
+
+  it("offers an auxiliary pump a fan unless it runs at one speed", () => {
+    const pump: Exposable = { ...filter, id: 7, kind: "pump" };
+    expect(fitting(pump)).toEqual(["pumpFan", "pumpSwitch"]);
+    expect(fitting({ ...pump, speedType: "single" })).toEqual(["pumpSwitch"]);
   });
 
   it("names an accessory after its equipment and its choice", () => {

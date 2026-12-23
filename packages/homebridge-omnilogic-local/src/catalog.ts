@@ -239,6 +239,15 @@ const DEFINITIONS = {
     defaultName: (eq, o) => withName(eq, onSpeedName(eq, o)),
     summary: (eq, o) => `turns on at ${onSpeedWord(eq, o)}`,
   },
+  pumpFan: {
+    label: "Fan",
+    fits: "pump",
+    offered: (eq) => eq.speedType !== "single",
+    service: "Fan",
+    fields: [FAN_SPEED],
+    note: fanNote,
+    summary: fanSummary,
+  },
   pumpSwitch: {
     label: "Switch",
     fits: "pump",

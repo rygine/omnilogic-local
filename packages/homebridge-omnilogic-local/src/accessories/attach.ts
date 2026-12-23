@@ -2,6 +2,7 @@ import {
   ColorLogicPowerState,
   type BodyOfWater,
   type Heater,
+  type Pump,
 } from "@rygine/omnilogic-local-sdk";
 import type {
   Characteristic,
@@ -164,21 +165,19 @@ export const deviceOf = <K extends "filter" | "heater" | "chlorinator">(
 };
 
 export const speeds = (
-  a: Attach,
-  bodyId: number,
+  pump: Pump,
 ): {
   speedType: SpeedType;
   range: Range;
   presets?: Presets;
   defaultSpeed: number;
 } => {
-  const filter = deviceOf(a, bodyId, "filter");
-  const presets = presetsFor(filter.speedType, filter.presets);
+  const presets = presetsFor(pump.speedType, pump.presets);
   return {
-    speedType: filter.speedType,
-    range: { min: filter.minSpeed, max: filter.maxSpeed },
+    speedType: pump.speedType,
+    range: { min: pump.minSpeed, max: pump.maxSpeed },
     presets,
-    defaultSpeed: defaultSpeedFor(filter.speedType, presets, filter.maxSpeed),
+    defaultSpeed: defaultSpeedFor(pump.speedType, presets, pump.maxSpeed),
   };
 };
 

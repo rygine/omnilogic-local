@@ -28,6 +28,7 @@ import {
 import {
   attachFilter,
   attachPump,
+  attachPumpFan,
   attachSpilloverFan,
   attachSpilloverSwitch,
 } from "@/accessories/pump";
@@ -408,6 +409,11 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
           speedMode: "switch",
           onSpeed: stringOf(entry.onSpeed),
           onPercent: numberOf(entry.onPercent),
+        });
+      case "pumpFan":
+        return attachPumpFan(att, {
+          pumpId: id,
+          speedMode: entry.fanSpeed === "percent" ? "percent" : "presets",
         });
       case "pumpSwitch":
         return attachPump(att, { pumpId: id });

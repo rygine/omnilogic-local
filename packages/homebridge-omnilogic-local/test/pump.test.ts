@@ -3,11 +3,12 @@ import { Characteristic, Service } from "@homebridge/hap-nodejs";
 import {
   attachFilter,
   attachPump,
+  attachPumpFan,
   attachSpilloverFan,
   attachSpilloverSwitch,
 } from "@/accessories/pump";
 
-import { configXml, extraConfigXml } from "./fixtures";
+import { configXml, extraConfigXml, jetPumpConfigXml } from "./fixtures";
 import { attachment, read, recordingLog, set } from "./hap";
 import { readySession, testSession } from "./session";
 
@@ -428,6 +429,117 @@ describe("aux pump switch", () => {
     await t.session.refresh();
     handle.update();
     expect(read(service, Characteristic.On)).toBe(true);
+  });
+});
+
+describe("aux pump fan", () => {
+  const pumpFan = async (
+    speedMode: "presets" | "percent" = "presets",
+    config = jetPumpConfigXml,
+  ) => {
+    const t = testSession({ config });
+    const row = t.telemetry.pumps[0]!;
+    row.systemId = 7;
+    await t.session.refresh();
+    const service = new Service.Fan("Pool Jet");
+    const handle = attachPumpFan(attachment(service, t.session), {
+      pumpId: 7,
+      speedMode,
+    });
+    const report = async (speed: number, lastSpeed: number) => {
+      row.pumpState = speed > 0 ? 1 : 0;
+      row.pumpSpeed = speed;
+      row.lastSpeed = lastSpeed;
+      await t.session.refresh();
+      handle.update();
+    };
+    return { ...t, service, report };
+  };
+
+  it("follows the pump, with the slider bounded by the pump's range", async () => {
+    const { service, report } = await pumpFan();
+    const { props } = service.getCharacteristic(Characteristic.RotationSpeed);
+    expect([props.minValue, props.maxValue]).toEqual([20, 100]);
+    await report(60, 60);
+    expect(read(service, Characteristic.On)).toBe(true);
+    expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+    await report(0, 60);
+    expect(read(service, Characteristic.On)).toBe(false);
+    expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+  });
+
+  it("sends the slider's speed to the pump, snapped to a preset", async () => {
+    const { service, sent } = await pumpFan();
+    await set(service, Characteristic.RotationSpeed, 45);
+    expect(sent.at(-1)).toMatchObject({
+      name: "SetUIEquipmentCmd",
+      params: { poolId: 1, equipmentId: 7, isOn: 60 },
+    });
+    expect(read(service, Characteristic.On)).toBe(true);
+    expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+  });
+
+  it("turned on while it runs sends nothing, even between presets", async () => {
+    const { service, sent, report } = await pumpFan();
+    await report(45, 45);
+    const before = sent.length;
+    await set(service, Characteristic.On, true);
+    expect(sent.length).toBe(before);
+  });
+
+  it("turned on after a failed off sends nothing", async () => {
+    const { service, sent, session, report } = await pumpFan();
+    await report(60, 60);
+    vi.spyOn(session.omni, "command").mockRejectedValueOnce(new Error("no"));
+    await expect(set(service, Characteristic.On, false)).rejects.toBeDefined();
+    const before = sent.length;
+    await set(service, Characteristic.On, true);
+    expect(sent.length).toBe(before);
+  });
+
+  it("sends one command for On and RotationSpeed in one write", async () => {
+    const { service, sent } = await pumpFan("percent");
+    const before = sent.length;
+    await Promise.all([
+      set(service, Characteristic.On, true),
+      set(service, Characteristic.RotationSpeed, 45),
+    ]);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([45]);
+  });
+
+  it("off stops the pump; on resumes the last speed, or starts at Low without one", async () => {
+    const { service, sent, report } = await pumpFan("percent", () =>
+      jetPumpConfigXml().replace(
+        "<Vsp-Low-Pump-Speed>20<",
+        "<Vsp-Low-Pump-Speed>30<",
+      ),
+    );
+    await set(service, Characteristic.On, true);
+    expect(sent.at(-1)?.params.isOn).toBe(30);
+    await set(service, Characteristic.On, false);
+    expect(sent.at(-1)?.params.isOn).toBe(0);
+    expect(read(service, Characteristic.On)).toBe(false);
+    await report(0, 75);
+    await set(service, Characteristic.On, true);
+    expect(sent.at(-1)?.params.isOn).toBe(75);
+  });
+
+  it("turned on again before a read shows the off, starts at the speed it ran at", async () => {
+    const { service, sent, report } = await pumpFan("percent");
+    await report(80, 40);
+    await set(service, Characteristic.On, false);
+    await set(service, Characteristic.On, true);
+    expect(sent.at(-1)?.params.isOn).toBe(80);
+  });
+
+  it("snaps a dual-speed pump to its two speeds, and starts it at High with no last speed", async () => {
+    const { service, sent } = await pumpFan("presets", () =>
+      jetPumpConfigXml().replace("PMP_VARIABLE_SPEED_PUMP", "PMP_DUAL_SPEED"),
+    );
+    await set(service, Characteristic.On, true);
+    expect(sent.at(-1)?.params.isOn).toBe(100);
+    await set(service, Characteristic.RotationSpeed, 60);
+    expect(sent.at(-1)?.params.isOn).toBe(50);
   });
 });
 

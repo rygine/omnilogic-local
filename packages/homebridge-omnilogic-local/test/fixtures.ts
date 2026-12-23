@@ -14,6 +14,9 @@ const fixture = (name: string): string =>
 // the extra config, with relays on the backyard itself
 export const extraConfigXml = (): string => fixture("config-extra.xml");
 
+// a pool with a variable-speed jet pump
+export const jetPumpConfigXml = (): string => fixture("config-jet-pump.xml");
+
 // the reference config plus one theme
 export const configXml = (): string =>
   fixture("config.xml").replace(

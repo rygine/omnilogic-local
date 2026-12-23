@@ -1,4 +1,8 @@
-import { countdownParams, timerParams } from "@rygine/omnilogic-local-sdk";
+import {
+  countdownParams,
+  timerParams,
+  type Pump,
+} from "@rygine/omnilogic-local-sdk";
 
 import {
   coalesce,
@@ -35,14 +39,10 @@ const fitSpeed = (
 
 // the pump's last speed, or its default speed when it has none
 const lastOrDefault = (
-  a: Attach,
-  bodyId: number,
+  pump: Pump,
   defaultSpeed: number,
   fit = (percent: number) => percent,
-): number => {
-  const last = deviceOf(a, bodyId, "filter").lastSpeed;
-  return last > 0 ? fit(last) : defaultSpeed;
-};
+): number => (pump.lastSpeed > 0 ? fit(pump.lastSpeed) : defaultSpeed);
 
 export const attachFilter = (
   a: Attach,
@@ -54,7 +54,9 @@ export const attachFilter = (
   },
 ): Handle => {
   const { Characteristic } = a.hap;
-  const { speedType, range, presets, defaultSpeed } = speeds(a, opts.bodyId);
+  const { speedType, range, presets, defaultSpeed } = speeds(
+    deviceOf(a, opts.bodyId, "filter"),
+  );
   const on = a.service.getCharacteristic(Characteristic.On);
   const speed =
     opts.speedMode === "switch"
@@ -117,7 +119,7 @@ export const attachFilter = (
       whenOn ??
         (filter.isRunning
           ? wanted(filter.speed)
-          : lastOrDefault(a, opts.bodyId, defaultSpeed, wanted)),
+          : lastOrDefault(filter, defaultSpeed, wanted)),
     );
   };
 
@@ -156,6 +158,68 @@ export const attachPump = (a: Attach, opts: { pumpId: number }): Handle => {
     }),
   );
   return { update: () => on.updateValue(pump().isRunning) };
+};
+
+export const attachPumpFan = (
+  a: Attach,
+  opts: { pumpId: number; speedMode: "presets" | "percent" },
+): Handle => {
+  const { Characteristic } = a.hap;
+  const pump = () => pumpOf(a, opts.pumpId);
+  const { range, presets, defaultSpeed } = speeds(pump());
+  const on = a.service.getCharacteristic(Characteristic.On);
+  const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
+  speed.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
+
+  const wanted = (percent: number) =>
+    fitSpeed(opts.speedMode, percent, presets, range);
+
+  const run = async (percent: number) => {
+    let undo: (() => void) | undefined;
+    await a.session
+      .write(() => {
+        undo = a.session.sending(opts.pumpId, percent > 0);
+        return pump().setSpeed(percent);
+      })
+      .catch((e: unknown) => {
+        undo?.();
+        failed(a, e, "speed");
+      });
+    on.updateValue(percent > 0);
+    if (percent > 0) {
+      defer(speed, percent);
+    }
+    sent(a, percent > 0 ? `on at ${percent}%` : "off");
+  };
+
+  const start = async () => {
+    const { isRunning, speed: current } = pump();
+    if (isRunning && !a.session.stopping(opts.pumpId)) {
+      return;
+    }
+    await run(
+      isRunning ? wanted(current) : lastOrDefault(pump(), defaultSpeed, wanted),
+    );
+  };
+
+  const queue = coalesce((p) =>
+    p.on === false
+      ? run(0)
+      : p.percent !== undefined
+        ? run(p.percent)
+        : start(),
+  );
+  on.onSet(guard(a, (value) => queue({ on: value === true })));
+  speed.onSet(guard(a, (value) => queue({ percent: wanted(Number(value)) })));
+
+  return {
+    update: () => {
+      on.updateValue(pump().isRunning);
+      if (pump().isRunning) {
+        speed.updateValue(clampToRange(pump().speed, range));
+      }
+    },
+  };
 };
 
 // the pump's speed while the valves are in spillover, 0 otherwise
@@ -204,7 +268,9 @@ export const attachSpilloverFan = (
   opts: { bodyId: number; speedMode: "presets" | "percent"; offAfter?: number },
 ): Handle => {
   const { Characteristic } = a.hap;
-  const { range, presets, defaultSpeed } = speeds(a, opts.bodyId);
+  const { range, presets, defaultSpeed } = speeds(
+    deviceOf(a, opts.bodyId, "filter"),
+  );
   const pump = spillover(a, opts.bodyId);
   const on = a.service.getCharacteristic(Characteristic.On);
   const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
@@ -231,7 +297,11 @@ export const attachSpilloverFan = (
         ? 0
         : (p.percent ??
             (speedOf(a, opts.bodyId) ||
-              lastOrDefault(a, opts.bodyId, defaultSpeed, wanted))),
+              lastOrDefault(
+                deviceOf(a, opts.bodyId, "filter"),
+                defaultSpeed,
+                wanted,
+              ))),
     ),
   );
   on.onSet(guard(a, (value) => queue({ on: value === true })));
@@ -258,7 +328,9 @@ export const attachSpilloverSwitch = (
   },
 ): Handle => {
   const on = a.service.getCharacteristic(a.hap.Characteristic.On);
-  const { speedType, range, presets, defaultSpeed } = speeds(a, opts.bodyId);
+  const { speedType, range, presets, defaultSpeed } = speeds(
+    deviceOf(a, opts.bodyId, "filter"),
+  );
   const pump = spillover(a, opts.bodyId);
   const chosen =
     speedType === "single"
@@ -270,7 +342,8 @@ export const attachSpilloverSwitch = (
       const percent =
         value === true
           ? clampToRange(
-              chosen ?? lastOrDefault(a, opts.bodyId, defaultSpeed),
+              chosen ??
+                lastOrDefault(deviceOf(a, opts.bodyId, "filter"), defaultSpeed),
               range,
             )
           : 0;
