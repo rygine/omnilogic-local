@@ -370,8 +370,10 @@ const scheduleValue = (
       const light = configBody?.colorLogicLights.find(
         (l) => l.systemId === equipmentId,
       );
-      const show = lightShowName(light, data);
-      return show === null ? `Show ${String(data)}` : sentenceCase(show);
+      // the low byte of a light's word is its show
+      const value = data & 0xff;
+      const show = lightShowName(light, value);
+      return show === null ? `Show ${String(value)}` : sentenceCase(show);
     }
     case "heater":
       return formatTemp(data);
@@ -793,8 +795,7 @@ const themeEquipment = (
             ? "Off"
             : scheduleValue(
                 target.kind,
-                // the low byte of a light's word is its show
-                target.kind === "light" ? data & 0xff : data,
+                data,
                 target.configBody,
                 p.EquipmentID,
               ),

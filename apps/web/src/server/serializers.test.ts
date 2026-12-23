@@ -973,11 +973,19 @@ describe("serializeWorld schedules: kind + value", () => {
     });
   });
 
+  it("names the show of a light schedule that also holds speed and brightness", () => {
+    const summary = (data: number) =>
+      scheduleSummaries(
+        scheduleKindOmni([{ scheduleSystemId: 4, equipmentId: 5, data }]),
+      )[0]!.value;
+    expect(summary(0x040405)).toBe(summary(5));
+  });
+
   it("falls back to 'Show <n>' when the show value isn't in the table", () => {
     const [s] = scheduleSummaries(
-      scheduleKindOmni([{ scheduleSystemId: 5, equipmentId: 5, data: 9999 }]),
+      scheduleKindOmni([{ scheduleSystemId: 5, equipmentId: 5, data: 99 }]),
     );
-    expect(s).toMatchObject({ kind: "light", value: "Show 9999" });
+    expect(s).toMatchObject({ kind: "light", value: "Show 99" });
   });
 
   it("formats a relay schedule as On", () => {

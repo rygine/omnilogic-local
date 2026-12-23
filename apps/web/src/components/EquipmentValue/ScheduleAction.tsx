@@ -55,8 +55,9 @@ export const ScheduleAction = ({
       return (
         <LightShowPicker
           shows={target.device.shows}
-          value={value}
-          onChange={onChange}
+          // the word's upper bytes hold the light's speed and brightness
+          value={value & 0xff}
+          onChange={(show) => onChange((value & ~0xff) | show)}
         />
       );
     case "relay":
