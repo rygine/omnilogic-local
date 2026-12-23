@@ -84,7 +84,8 @@ const useWorldSelect = <T>(
   });
 };
 
-const useWorldReady = (): boolean => useWorldSelect(() => true).isSuccess;
+// whether the first world read has ended, failed or not
+const useWorldSettled = (): boolean => !useWorldSelect(() => true).isPending;
 
 // when the world was last read, in ms, undefined before the first read
 export const useWorldUpdatedAt = (): number | undefined => {
@@ -107,11 +108,11 @@ export const useFavorites = (): UseQueryResult<FavoriteSummary[]> => {
 // stored on the server, never polled
 export const useCoordinates = (): UseQueryResult<Stored<Coordinates>> => {
   const { host, port } = useSettings();
-  const ready = useWorldReady();
+  const settled = useWorldSettled();
   return useQuery({
     queryKey: queryKeys.coordinates(host, port),
     queryFn: () => getCoordinates({ data: { host, port } }),
-    enabled: !!host && ready,
+    enabled: !!host && settled,
     ...READ_QUERY_DEFAULTS,
   });
 };
@@ -119,11 +120,11 @@ export const useCoordinates = (): UseQueryResult<Stored<Coordinates>> => {
 // stored on the server, never polled
 export const usePanelSettings = (): UseQueryResult<Stored<PanelSettings>> => {
   const { host, port } = useSettings();
-  const ready = useWorldReady();
+  const settled = useWorldSettled();
   return useQuery({
     queryKey: queryKeys.panel(host, port),
     queryFn: () => getPanelSettings({ data: { host, port } }),
-    enabled: !!host && ready,
+    enabled: !!host && settled,
     ...READ_QUERY_DEFAULTS,
   });
 };
@@ -171,14 +172,13 @@ export const useDiagnostics = (
 // stored on the server, never polled
 export const useHeaterAutoDifferential = (
   bowId: number,
-  enabled: boolean,
 ): UseQueryResult<Stored<number>> => {
   const { host, port } = useSettings();
-  const ready = useWorldReady();
+  const settled = useWorldSettled();
   return useQuery({
     queryKey: queryKeys.heaterDifferential(host, port, bowId),
     queryFn: () => getHeaterAutoDifferential({ data: { host, port, bowId } }),
-    enabled: !!host && enabled && ready,
+    enabled: !!host && settled,
     ...READ_QUERY_DEFAULTS,
   });
 };

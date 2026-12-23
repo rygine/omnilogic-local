@@ -160,7 +160,7 @@ export const PumpSettingsSection = ({
         label="Priming duration"
         description="How long the pump runs at the High preset when it starts"
         value={s.draft.primingDuration}
-        current={s.current.primingDuration}
+        pending={s.pendingFields.includes("primingDuration")}
         onChange={(v) => s.set("primingDuration", v)}
       />
       <Switch

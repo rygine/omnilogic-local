@@ -128,7 +128,7 @@ export const FreezeProtectionSection = ({
         label="Freeze protect override"
         description="How long a manual override of freeze protection lasts"
         value={s.draft.freezeProtectOverrideInterval}
-        current={s.current.freezeProtectOverrideInterval}
+        pending={s.pendingFields.includes("freezeProtectOverrideInterval")}
         onChange={(v) => s.set("freezeProtectOverrideInterval", v)}
         disabled={!s.draft.freezeProtect}
       />
@@ -137,7 +137,7 @@ export const FreezeProtectionSection = ({
         label="Shared filter timeout"
         description="How long freeze protection runs each body before switching, when pool and spa share the pump"
         value={s.draft.sharedFilterTimeout}
-        current={s.current.sharedFilterTimeout}
+        pending={s.pendingFields.includes("sharedFilterTimeout")}
         onChange={(v) => s.set("sharedFilterTimeout", v)}
         disabled={!s.draft.freezeProtect}
       />

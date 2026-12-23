@@ -19,7 +19,7 @@ export const DurationRow = ({
   label,
   description,
   value,
-  current,
+  pending,
   onChange,
   disabled,
 }: {
@@ -28,16 +28,15 @@ export const DurationRow = ({
   description: string;
   // the draft, in seconds
   value: number;
-  // the controller's value, in seconds
-  current: number;
+  // whether Apply would write the value
+  pending: boolean;
   onChange: (seconds: number) => void;
   disabled?: boolean;
 }) => {
   const { min, max, step } = DURATION_BOUNDS[setting];
   const minutes = step === 60;
   const scale = minutes ? 60 : 1;
-  const problem =
-    value === current ? undefined : durationProblem(setting, value);
+  const problem = pending ? durationProblem(setting, value) : undefined;
   return (
     <SettingRow
       label={label}

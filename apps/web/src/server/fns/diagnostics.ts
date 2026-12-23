@@ -23,7 +23,7 @@ export const getFilterDiagnostics = createServerFn({ method: "POST" })
         const filter = requireDevice(omni, data.bowId, "filter");
         const info = await filter.diagnostics();
         const errorStatus = info.errorStatus;
-        // the current speed leads, in the controller's display format
+        // in RPM when the pump's RPM range is known
         const detail = detailFor(omni, data.bowId)?.filters.find(
           (f) => f.id === filter.equipmentId,
         );

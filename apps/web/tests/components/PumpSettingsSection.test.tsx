@@ -117,6 +117,23 @@ describe("PumpSettingsSection", () => {
     expect(screen.getByRole("button", { name: /apply/i })).toBeDisabled();
   });
 
+  it("refuses to copy an out-of-bounds value the user has not touched", () => {
+    r(
+      <PumpSettingsSection
+        bodies={[
+          {
+            bowId: 1,
+            bodyName: "Pool",
+            filter: makeFilter({ id: 3 }, { primingDuration: 900 }),
+          },
+          { bowId: 2, bodyName: "Spa", filter: makeFilter({ id: 10 }) },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Between 1 and 10 minutes")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /apply/i })).toBeDisabled();
+  });
+
   it("a diverged copy shows an alert naming the body and field; Apply is enabled with no edits and writes every body", async () => {
     const bodies = [
       { bowId: 1, bodyName: "Pool", filter: makeFilter({ id: 3 }) },

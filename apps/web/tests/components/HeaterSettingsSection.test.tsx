@@ -50,12 +50,9 @@ vi.mock("@/client/mutations", () => ({
     isPending: false,
   }),
 }));
+const useHeaterAutoDifferential = vi.fn<() => unknown>();
 vi.mock("@/client/queries", () => ({
-  useHeaterAutoDifferential: () => ({
-    data: { value: 2, readAt: "2026-09-08T00:00:00.000Z" },
-    isPending: false,
-    isError: false,
-  }),
+  useHeaterAutoDifferential: () => useHeaterAutoDifferential(),
 }));
 
 const r = (ui: ReactNode) =>
@@ -69,6 +66,29 @@ describe("HeaterSettingsSection", () => {
   beforeEach(() => {
     mutateAsync.mockReset().mockResolvedValue(undefined);
     filterMutateAsync.mockReset().mockResolvedValue(undefined);
+    useHeaterAutoDifferential.mockReturnValue({
+      data: { value: 2, readAt: "2026-09-08T00:00:00.000Z" },
+      isPending: false,
+      isError: false,
+    });
+  });
+
+  it("offers a retry in place of the auto differential after a failed read", async () => {
+    const refetch = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    useHeaterAutoDifferential.mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: true,
+      isFetching: false,
+      refetch,
+    });
+    r(<HeaterSettingsSection bowId={1} bodyName="Pool" heater={gas} />);
+    expect(screen.getByText("Controller unreachable.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("slider", { name: "Auto differential" }),
+    ).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 
   it("renders the rows from the heater, hides mode on gas, and starts with Apply disabled", () => {

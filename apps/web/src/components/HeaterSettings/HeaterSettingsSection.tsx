@@ -9,15 +9,16 @@ import {
   Text,
 } from "@mantine/core";
 
-import { anyDurationInvalid } from "@/client/filter-settings";
 import { useSetFilterSettingOn, useSetHeaterSetting } from "@/client/mutations";
 import { useHeaterAutoDifferential } from "@/client/queries";
 import { useDraft } from "@/client/use-draft";
 import { FilterSpeedInput } from "@/components/EquipmentValue/FilterSpeedInput";
 import { DurationRow } from "@/components/FilterSettings/system-wide";
+import { LoadError } from "@/components/LoadError/LoadError";
 import { SettingRow } from "@/components/SettingRow/SettingRow";
 import type { HeaterSetting } from "@/server/fns/bow";
 import type { FilterDetail, HeaterDetail } from "@/server/serializers";
+import { withinBounds } from "@/shared/duration-bounds";
 import { HEATER_MODE } from "@/shared/heater-mode";
 import type { Range } from "@/shared/speed";
 
@@ -141,7 +142,7 @@ export const HeaterSettingsSection = ({
 }) => {
   const mut = useSetHeaterSetting(bowId);
   const filterMut = useSetFilterSettingOn();
-  const differential = useHeaterAutoDifferential(bowId, true);
+  const differential = useHeaterAutoDifferential(bowId);
   const current = fromHeater(heater, differential.data?.value, filter);
   const { draft, set, reset } = useDraft(current);
   const pending = changes(
@@ -150,6 +151,7 @@ export const HeaterSettingsSection = ({
     heater.lowSpeed?.speedRange,
     filter !== undefined,
   );
+  const cooldownPending = draft.cooldownDuration !== current.cooldownDuration;
   const isGas = heater.type === "HTR_GAS";
 
   const apply = async () => {
@@ -184,22 +186,29 @@ export const HeaterSettingsSection = ({
         description="How far below the set point before heating resumes"
         labelSize="md"
         control={
-          <Stack gap={4} align="center" w={150}>
-            <Text fw={700} lh={1}>
-              {draft.heaterAutoDifferential}°F
-            </Text>
-            <Slider
-              w="100%"
-              min={DIFFERENTIAL.min}
-              max={DIFFERENTIAL.max}
-              step={1}
-              value={draft.heaterAutoDifferential}
-              label={null}
-              thumbLabel="Auto differential"
-              disabled={differential.isPending}
-              onChange={(v) => set("heaterAutoDifferential", v)}
+          differential.data === undefined && !differential.isPending ? (
+            <LoadError
+              onRetry={() => void differential.refetch()}
+              retrying={differential.isFetching}
             />
-          </Stack>
+          ) : (
+            <Stack gap={4} align="center" w={150}>
+              <Text fw={700} lh={1}>
+                {draft.heaterAutoDifferential}°F
+              </Text>
+              <Slider
+                w="100%"
+                min={DIFFERENTIAL.min}
+                max={DIFFERENTIAL.max}
+                step={1}
+                value={draft.heaterAutoDifferential}
+                label={null}
+                thumbLabel="Auto differential"
+                disabled={differential.isPending}
+                onChange={(v) => set("heaterAutoDifferential", v)}
+              />
+            </Stack>
+          )
         }
       />
       <Switch
@@ -214,7 +223,7 @@ export const HeaterSettingsSection = ({
           label="Cooldown duration"
           description="How long the pump keeps running after the heater stops"
           value={draft.cooldownDuration}
-          current={current.cooldownDuration}
+          pending={cooldownPending}
           onChange={(v) => set("cooldownDuration", v)}
           disabled={!draft.heaterCooldown}
         />
@@ -295,7 +304,8 @@ export const HeaterSettingsSection = ({
           loading={mut.isPending || filterMut.isPending}
           disabled={
             pending.length === 0 ||
-            anyDurationInvalid(draft, current, ["cooldownDuration"])
+            (cooldownPending &&
+              !withinBounds("cooldownDuration", draft.cooldownDuration))
           }>
           Apply
         </Button>

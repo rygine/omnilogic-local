@@ -13,21 +13,6 @@ export type FilterBody = {
   filter: FilterDetail;
 };
 
-// whether a bounded duration has been edited to a refused value
-export const anyDurationInvalid = <T extends Record<string, boolean | number>>(
-  draft: T,
-  current: T,
-  settings: (BoundedDuration & keyof T)[],
-): boolean =>
-  settings.some((s) => {
-    const value = draft[s];
-    return (
-      typeof value === "number" &&
-      value !== current[s] &&
-      !withinBounds(s, value)
-    );
-  });
-
 // the fields where a later body's stored copy disagrees with the first body's
 const diffFields = <F extends keyof FilterSettings>(
   bodies: FilterBody[],
@@ -55,7 +40,9 @@ export const useSystemWideSettings = <F extends FilterSetting>(
   const pendingFields = fields.filter(
     (f) => draft[f] !== current[f] || diffing.includes(f),
   );
-  const durationInvalid = anyDurationInvalid(draft, current, durations);
+  const durationInvalid = durations.some(
+    (d) => pendingFields.includes(d) && !withinBounds(d, draft[d]),
+  );
 
   const apply = async (
     // a section's own value for a field on write
@@ -85,7 +72,6 @@ export const useSystemWideSettings = <F extends FilterSetting>(
   return {
     mut,
     pool,
-    current,
     draft,
     set,
     copyDiffs,

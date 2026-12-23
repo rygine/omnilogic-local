@@ -7,8 +7,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useBows } from "@/client/queries";
+import { useBows, usePanelSettings } from "@/client/queries";
 import { useThemes } from "@/client/themes";
+import { getPanelSettings } from "@/server/fns/panel";
 import { getThemes } from "@/server/fns/themes";
 import type * as ThemeFns from "@/server/fns/themes";
 import { getWorld } from "@/server/fns/world";
@@ -19,6 +20,7 @@ vi.mock("@/server/fns/themes", async (importOriginal) => ({
   ...(await importOriginal<typeof ThemeFns>()),
   getThemes: vi.fn(),
 }));
+vi.mock("@/server/fns/panel", () => ({ getPanelSettings: vi.fn() }));
 vi.mock("@/client/settings", () => ({
   useSettings: () => ({ host: "h", port: 10444, refreshSeconds: 30 }),
 }));
@@ -62,4 +64,12 @@ describe.each(cases)("$name polling", ({ hook, fn, ok }) => {
     await act(() => vi.advanceTimersByTimeAsync(30_000));
     expect(fn).toHaveBeenCalledTimes(3);
   });
+});
+
+it("reads the stored panel settings after a failed world read", async () => {
+  vi.mocked(getWorld).mockReset().mockRejectedValue(new Error("unreachable"));
+  const stored = { value: {}, readAt: "2026-09-08T00:00:00.000Z" };
+  vi.mocked(getPanelSettings).mockResolvedValue(stored as never);
+  const { result } = render(usePanelSettings);
+  await waitFor(() => expect(result.current.data).toEqual(stored));
 });
