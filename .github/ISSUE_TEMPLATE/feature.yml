@@ -1,7 +1,7 @@
 name: Feature request
 description:
   "Suggest a new feature or an improvement for the SDK, command line, Homebridge
-  plugin, or web app."
+  plugin, Home Assistant bridge, or web app."
 title: "Feature: "
 labels: [enhancement]
 body:
@@ -13,6 +13,7 @@ body:
         - SDK
         - Command line
         - Homebridge plugin
+        - Home Assistant bridge
         - Web app
         - Documentation
         - Not sure

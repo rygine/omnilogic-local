@@ -7,6 +7,9 @@
         "**/*.md",
         ".vitepress/**",
         "typedoc.json",
+        "typedoc.entry.ts",
+        "typedoc.tsconfig.json",
+        "$TURBO_ROOT$/brand/**",
         "tsconfig.json",
         "package.json"
       ],
@@ -25,6 +28,7 @@
       "inputs": [
         ".vitepress/**",
         "tests/**",
+        "typedoc.entry.ts",
         "vitest.config.ts",
         "tsconfig.json"
       ]

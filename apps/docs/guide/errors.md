@@ -1,7 +1,9 @@
 # Errors
 
-Every error the SDK throws extends `OmniLogicError`, so one `instanceof` check
-catches them all. The subclasses say what happened.
+The SDK's own errors extend `OmniLogicError`, so one `instanceof` check catches
+them all. The subclasses say what happened. A network error, such as
+`EHOSTUNREACH`, comes from Node.js and does not extend `OmniLogicError`. Its
+`code` says what happened.
 
 ```typescript
 import {
@@ -18,6 +20,7 @@ try {
   } else if (e instanceof OmniLogicError) {
     console.log(e.name, e.message);
   } else {
+    // a network error, or a bug
     throw e;
   }
 }

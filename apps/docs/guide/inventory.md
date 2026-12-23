@@ -22,8 +22,8 @@ try {
 }
 ```
 
-`command()` also refuses when `poolId` names no body of water in the
-configuration. Then `requirement` is `"body"`.
+For a command that needs equipment, `command()` also refuses when `poolId` names
+no body of water in the configuration. Then `requirement` is `"body"`.
 
 Some commands need the id of the heater's heat source or the chlorinator's cell.
 If you pass the id of the heater or the chlorinator itself, `command()` refuses

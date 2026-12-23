@@ -49,7 +49,7 @@ Options:
   -h, --help           Show help
   --version            Show version
 
-Run 'omnilogic-local <command> --help' for more on a command.
+Run 'omnilogic-local command <Name> --help' for more on a command.
 ```
 
 Set `OMNILOGIC_LOCAL_HOST` once instead of passing `--host` every time.

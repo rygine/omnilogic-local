@@ -13,6 +13,7 @@
       "dependsOn": ["$TURBO_EXTENDS$", "@rygine/omnilogic-local-sdk#build"],
       "inputs": [
         "$TURBO_EXTENDS$",
+        "addon/**",
         "$TURBO_ROOT$/packages/homebridge-omnilogic-local/test/**"
       ]
     }

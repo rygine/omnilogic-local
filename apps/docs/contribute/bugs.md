@@ -2,7 +2,10 @@
 
 [Open an issue](https://github.com/rygine/omnilogic-local/issues/new/choose) and
 choose the template for the part you use: the SDK, the command line, the
-Homebridge plugin, or the web app. Each template asks for the data below.
+Homebridge plugin, the Home Assistant bridge, or the web app. Each template asks
+for the data below. For the Home Assistant bridge, the file from
+[**Save diagnostics**](/guide/home-assistant#diagnostics) holds the
+configuration and the telemetry.
 
 ## Gathering the data
 

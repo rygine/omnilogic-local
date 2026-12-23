@@ -1,0 +1,100 @@
+name: Home Assistant bridge bug
+description:
+  "Report something in the Home Assistant bridge that does not work as expected."
+title: "Home Assistant: "
+labels: [bug, home-assistant]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The most useful data is the diagnostics file and the bridge's log. The file holds the controller's configuration and telemetry. While the problem happens, press **Save diagnostics** on the controller device in Home Assistant. The app saves the file in the `share` folder, under `omnilogiclocal`. Outside the app, the file goes in `STATE_DIR`.
+
+        If the bridge added no devices, collect the configuration and telemetry from a computer on the same network. You do not need to install anything:
+
+        ```bash
+        export OMNILOGIC_LOCAL_HOST=192.168.1.100   # your controller's IP address
+        npx @rygine/omnilogic-local-cli config > config.txt
+        npx @rygine/omnilogic-local-cli telemetry > telemetry.txt
+        ```
+
+        With Yarn, use `yarn dlx` in place of `npx`.
+  - type: input
+    id: version
+    attributes:
+      label: Bridge version
+      description:
+        The version on the OmniLogicLocal app's page in Home Assistant, or the
+        version of the npm package.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you run the bridge
+      options:
+        - The OmniLogicLocal app
+        - On its own, with npx or npm
+    validations:
+      required: true
+  - type: input
+    id: home-assistant
+    attributes:
+      label: Home Assistant version
+      description: Home Assistant shows it under Settings → About.
+      placeholder: 2025.10.0
+    validations:
+      required: true
+  - type: input
+    id: broker
+    attributes:
+      label: MQTT broker
+      placeholder: Mosquitto broker app
+    validations:
+      required: true
+  - type: input
+    id: controller
+    attributes:
+      label: MSP firmware version
+      description:
+        "`npx @rygine/omnilogic-local-cli sysinfo` shows the firmware version."
+      placeholder: R0502000
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: Name the device and the entity, if the problem is with one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description:
+        Attach the diagnostics file, or config.txt and telemetry.txt. Drag the
+        files into this box.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description:
+        "Set the app's Log level option to `trace`, or `LOG_LEVEL=trace` outside
+        the app. Restart the bridge and make the problem happen again. Paste the
+        log, from the app's Log tab or the console."
+      render: text
+  - type: textarea
+    id: options
+    attributes:
+      label: Bridge options
+      description:
+        The app's options or the environment variables you set. Remove the MQTT
+        password and the Home Assistant token.
+      render: text
