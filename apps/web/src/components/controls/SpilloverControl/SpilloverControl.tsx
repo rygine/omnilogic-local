@@ -68,7 +68,7 @@ export const SpilloverControl = ({
         value={speed}
         on={spillover.on}
         active={spillover.countdown}
-        onCancel={() => mut.mutateAsync({ on: false, speed })}
+        onCancel={() => mut.mutate({ filterId: filter.id, on: false, speed })}
         cancelPending={mut.isPending}
         disabled={busy}
       />
@@ -78,11 +78,11 @@ export const SpilloverControl = ({
           on={spillover.on}
           pending={mut.isPending}
           disabled={busy}
-          onToggle={(on) => mut.mutate({ on, speed })}
+          onToggle={(on) => mut.mutate({ filterId: filter.id, on, speed })}
         />
         <Button
           onClick={() => {
-            mut.mutate({ on: true, speed });
+            mut.mutate({ filterId: filter.id, on: true, speed });
             close();
           }}
           loading={mut.isPending}

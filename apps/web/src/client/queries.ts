@@ -191,29 +191,47 @@ export const countdownQueryKey = (
   equipmentId: number,
 ) => ["countdown", host, port, bowId, equipmentId] as const;
 
+export type CountdownLeft = {
+  seconds: number;
+  // when this page started it and when it ends, until the controller confirms it
+  started?: { at: number; endsAt: number };
+};
+
+// how long a controller can report 0 for a countdown it has only just been sent
+const COUNTDOWN_CONFIRM_MS = 15_000;
+
 // polled once a minute while enabled, ticked down between polls
 export const useCountdownRemaining = (
   bowId: number,
   equipmentId: number,
   enabled: boolean,
-): UseQueryResult<{ seconds: number }> => {
+): UseQueryResult<CountdownLeft> => {
   const { host, port } = useSettings();
   const qc = useQueryClient();
   const key = countdownQueryKey(host, port, bowId, equipmentId);
   return useQuery({
     queryKey: key,
-    queryFn: async () => {
-      const before = qc.getQueryData<{ seconds: number }>(key);
+    queryFn: async (): Promise<CountdownLeft> => {
       const r = await getCountdownRemaining({
         data: { host, port, bowId, equipmentId },
       });
+      const before = qc.getQueryData<CountdownLeft>(key);
+      const now = Date.now();
+      if (
+        before?.started !== undefined &&
+        r.seconds === 0 &&
+        now - before.started.at < COUNTDOWN_CONFIRM_MS
+      ) {
+        return { ...before, seconds: (before.started.endsAt - now) / 1000 };
+      }
       // a countdown that ended turned its equipment off
       if (before !== undefined && before.seconds > 0 && r.seconds === 0) {
         void refreshWorldFresh(qc, host, port);
       }
       return r;
     },
-    enabled: !!host && enabled,
+    enabled: (query) =>
+      !!host && (enabled || query.state.data?.started !== undefined),
     staleTime: 30_000,
     refetchInterval: 60_000,
     refetchOnWindowFocus: false,

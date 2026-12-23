@@ -107,7 +107,7 @@ export const LightControl = ({
         value={1}
         on={light.on}
         active={undefined}
-        onCancel={() => onMut.mutateAsync({ equipmentId: light.id, on: false })}
+        onCancel={() => onMut.mutate({ equipmentId: light.id, on: false })}
         cancelPending={onMut.isPending}
         disabled={busy}
       />

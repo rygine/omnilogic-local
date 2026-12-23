@@ -23,7 +23,7 @@ export const RelayControl = ({
         value={1}
         on={relay.on}
         active={relay.countdown}
-        onCancel={() => onMut.mutateAsync({ equipmentId: relay.id, on: false })}
+        onCancel={() => onMut.mutate({ equipmentId: relay.id, on: false })}
         cancelPending={onMut.isPending}
       />
       <Group justify="center">

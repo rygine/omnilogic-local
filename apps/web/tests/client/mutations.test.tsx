@@ -17,6 +17,7 @@ import {
 } from "@/client/mutations";
 import { countdownQueryKey, queryKeys } from "@/client/queries";
 import { getSettings } from "@/client/settings";
+import { setEquipmentOn } from "@/server/fns/bow";
 import type * as BowFns from "@/server/fns/bow";
 import type * as SystemFns from "@/server/fns/system";
 import type {
@@ -220,9 +221,11 @@ describe("useStartCountdown", () => {
       countdown: true,
     });
     expect(read().bows[0]!.filters[0]!.countdown).toBeUndefined();
-    expect(qc.getQueryData(countdownQueryKey(host, port, 1, 22))).toEqual({
-      seconds: 3600,
-    });
+    expect(qc.getQueryData(countdownQueryKey(host, port, 1, 22))).toMatchObject(
+      {
+        seconds: 3600,
+      },
+    );
   });
 
   it("seeds spillover and the filter it runs on", async () => {
@@ -245,6 +248,48 @@ describe("useStartCountdown", () => {
   });
 });
 
+describe("an off ends the device's countdown", () => {
+  const counting = () => {
+    const ctx = setup();
+    const keyOf = (id: number) => countdownQueryKey(ctx.host, ctx.port, 1, id);
+    ctx.qc.setQueryData(keyOf(22), { seconds: 600 });
+    ctx.qc.setQueryData(keyOf(filter.id), { seconds: 600 });
+    const left = (id: number) => ctx.qc.getQueryData(keyOf(id));
+    return { ...ctx, left };
+  };
+
+  it("clears the one turned off and no other, and an on clears none", async () => {
+    const { wrapper, left } = counting();
+    const { result } = renderHook(() => useSetEquipmentOn(1), { wrapper });
+    await act(() => result.current.mutateAsync({ equipmentId: 22, on: true }));
+    expect(left(22)).toEqual({ seconds: 600 });
+    await act(() => result.current.mutateAsync({ equipmentId: 22, on: false }));
+    expect(left(22)).toEqual({ seconds: 0 });
+    expect(left(filter.id)).toEqual({ seconds: 600 });
+  });
+
+  it("clears the filter's countdown when spillover goes off", async () => {
+    const { wrapper, left } = counting();
+    const { result } = renderHook(() => useSetSpillover(1), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ filterId: filter.id, on: false, speed: 58 }),
+    );
+    expect(left(filter.id)).toEqual({ seconds: 0 });
+  });
+
+  it("leaves the countdown running when the off is refused", async () => {
+    vi.mocked(setEquipmentOn).mockRejectedValueOnce(new Error("unreachable"));
+    const { wrapper, left } = counting();
+    const { result } = renderHook(() => useSetEquipmentOn(1), { wrapper });
+    await act(() =>
+      result.current
+        .mutateAsync({ equipmentId: 22, on: false })
+        .catch(() => {}),
+    );
+    expect(left(22)).toEqual({ seconds: 600 });
+  });
+});
+
 describe("useSetFilterSpeed", () => {
   it("patches the filter so its card row shows the new speed at once", async () => {
     const { wrapper, read } = setup();
@@ -261,15 +306,44 @@ describe("useSetSpillover", () => {
   it("turning spillover on runs the filter at the new speed", async () => {
     const { wrapper, read } = setup();
     const { result } = renderHook(() => useSetSpillover(1), { wrapper });
-    await act(() => result.current.mutateAsync({ on: true, speed: 80 }));
+    await act(() =>
+      result.current.mutateAsync({ filterId: filter.id, on: true, speed: 80 }),
+    );
     expect(read().bows[0]!.spillover).toMatchObject({ on: true, speed: 80 });
     expect(read().bows[0]!.filters[0]).toMatchObject({ on: true, speed: 80 });
+  });
+
+  it("a spillover that starts a stopped pump waits out its priming", async () => {
+    const { wrapper, read } = setup({
+      ...world,
+      bows: [
+        {
+          ...world.bows[0]!,
+          filters: [{ ...filter, on: false, speed: 0, status: "Off" }],
+        },
+      ],
+    });
+    const { result } = renderHook(() => useSetSpillover(1), { wrapper });
+    await act(() =>
+      result.current.mutateAsync({ filterId: filter.id, on: true, speed: 80 }),
+    );
+    expect(read().bows[0]!.filters[0]).toMatchObject({
+      status: "Starting",
+      speed: 80,
+      busyForMs: 150_000,
+    });
   });
 
   it("turning spillover off keeps the speeds and the filter's state it had", async () => {
     const { wrapper, read } = setup();
     const { result } = renderHook(() => useSetSpillover(1), { wrapper });
-    await act(() => result.current.mutateAsync({ on: false, speed: 100 }));
+    await act(() =>
+      result.current.mutateAsync({
+        filterId: filter.id,
+        on: false,
+        speed: 100,
+      }),
+    );
     expect(read().bows[0]!.spillover).toMatchObject({ on: false, speed: 58 });
     expect(read().bows[0]!.filters[0]).toMatchObject({
       on: filter.on,

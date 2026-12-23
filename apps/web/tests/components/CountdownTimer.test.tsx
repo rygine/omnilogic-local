@@ -1,58 +1,53 @@
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { countdownQueryKey } from "@/client/queries";
+import { getSettings, setSettings } from "@/client/settings";
 import { CountdownTimer } from "@/components/controls/CountdownTimer/CountdownTimer";
+import type * as BowFns from "@/server/fns/bow";
+import { getCountdownRemaining } from "@/server/fns/bow";
 
-vi.mock("@/client/mutations", () => ({
-  useStartCountdown: () => ({ mutate: vi.fn(), isPending: false }),
+vi.mock("@/server/fns/bow", async (importOriginal) => ({
+  ...(await importOriginal<typeof BowFns>()),
+  startCountdown: vi.fn(() => Promise.resolve()),
+  // a controller that has not started the countdown yet
+  getCountdownRemaining: vi.fn(() => Promise.resolve({ seconds: 0 })),
 }));
 
-// the key the component reads with no host
-const key = countdownQueryKey("", 10444, 1, 11);
+const saved = getSettings();
+beforeEach(() => setSettings({ ...saved, host: "pool.test" }));
+afterEach(() => setSettings(saved));
 
-// a device counting down with ten minutes left, as the controller reports it
-const mount = (onCancel: () => Promise<unknown>) => {
+it("keeps a countdown it just started through an early 0 reading, until it is cleared", async () => {
   const qc = new QueryClient();
-  qc.setQueryData(key, { seconds: 600 });
+  const key = countdownQueryKey("pool.test", saved.port, 1, 22);
   render(
     <QueryClientProvider client={qc}>
       <MantineProvider>
         <CountdownTimer
           bowId={1}
-          equipmentId={11}
+          equipmentId={22}
           target="equipment"
-          value={50}
+          value={1}
           on={true}
-          active={true}
-          onCancel={onCancel}
+          active={undefined}
+          onCancel={vi.fn()}
         />
       </MantineProvider>
     </QueryClientProvider>,
   );
-  return qc;
-};
+  await waitFor(() => expect(qc.getQueryData(key)).toBeDefined());
+  await userEvent.click(screen.getByRole("button", { name: /^start$/i }));
+  expect(await screen.findByRole("timer")).toBeInTheDocument();
 
-const clickCancel = () =>
-  userEvent.click(screen.getByRole("button", { name: /cancel/i }));
+  vi.mocked(getCountdownRemaining).mockClear();
+  await act(() => qc.refetchQueries({ queryKey: key }));
+  expect(getCountdownRemaining).toHaveBeenCalled();
+  expect(screen.getByRole("timer")).toBeInTheDocument();
 
-describe("CountdownTimer cancel", () => {
-  it("clears the countdown once the off succeeds", async () => {
-    const qc = mount(() => Promise.resolve());
-    expect(screen.getByRole("timer")).toBeInTheDocument();
-    await clickCancel();
-    expect(qc.getQueryData(key)).toEqual({ seconds: 0 });
-    expect(screen.getByRole("button", { name: /^start$/i })).toBeVisible();
-  });
-
-  it("leaves the countdown running when the off is refused", async () => {
-    const qc = mount(() => Promise.reject(new Error("unreachable")));
-    await clickCancel();
-    expect(qc.getQueryData(key)).toEqual({ seconds: 600 });
-    expect(screen.getByRole("timer")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^start$/i })).toBeNull();
-  });
+  act(() => void qc.setQueryData(key, { seconds: 0 }));
+  expect(await screen.findByRole("button", { name: /^start$/i })).toBeVisible();
 });

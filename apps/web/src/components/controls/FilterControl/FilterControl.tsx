@@ -77,9 +77,7 @@ export const FilterControl = ({
         value={speed > 0 ? speed : resumeSpeed}
         on={filter.on}
         active={filter.countdown}
-        onCancel={() =>
-          onMut.mutateAsync({ equipmentId: filter.id, on: false })
-        }
+        onCancel={() => onMut.mutate({ equipmentId: filter.id, on: false })}
         cancelPending={onMut.isPending}
         disabled={busy}
       />

@@ -55,8 +55,16 @@ import type {
 import type { Stored } from "@/server/stored";
 import { PRIMING_GRACE_MS } from "@/shared/priming";
 
-import { scheduleCountdownTimers } from "./countdown-timers";
-import { countdownQueryKey, queryKeys, refreshWorldFresh } from "./queries";
+import {
+  clearCountdownTimers,
+  scheduleCountdownTimers,
+} from "./countdown-timers";
+import {
+  countdownQueryKey,
+  queryKeys,
+  refreshWorldFresh,
+  type CountdownLeft,
+} from "./queries";
 import { useSettings, type Connection } from "./settings";
 
 // patches the cached world
@@ -116,6 +124,7 @@ const useSettleReads = () => {
 const useWorldWrite = <V>(
   write: (settings: Connection, vars: V) => Promise<void>,
   patch: (world: WorldData, vars: V) => WorldData,
+  onWritten?: (vars: V) => void,
 ) => {
   const settings = useSettings();
   const updateWorld = useUpdateWorld();
@@ -124,6 +133,7 @@ const useWorldWrite = <V>(
     mutationFn: (vars: V) => write(settings, vars),
     onSuccess: (_, vars) => {
       updateWorld((world) => patch(world, vars));
+      onWritten?.(vars);
       settle();
     },
     onError: notifyError,
@@ -149,6 +159,18 @@ const useWorldRefetch = <V>(
   });
 };
 
+// a device turned off has no countdown left
+const useEndCountdown = (bowId: number) => {
+  const qc = useQueryClient();
+  const { host, port } = useSettings();
+  return (equipmentId: number) => {
+    const key = countdownQueryKey(host, port, bowId, equipmentId);
+    // the ended run's follow-ups must not fire into whatever starts next
+    clearCountdownTimers(key);
+    qc.setQueryData<CountdownLeft>(key, { seconds: 0 });
+  };
+};
+
 // a pump started from stopped is busy for its priming duration plus the grace
 const startedFilter = (f: FilterDetail, on: boolean): FilterDetail =>
   on && !f.on
@@ -169,8 +191,9 @@ const switchedLight = (l: LightDetail, on: boolean): LightDetail =>
     ? { ...l, on: true, state: "Warm-up", busy: "warming up" }
     : { ...l, on: false, state: "Powering off", busy: "powering off" };
 
-export const useSetEquipmentOn = (bowId: number) =>
-  useWorldWrite(
+export const useSetEquipmentOn = (bowId: number) => {
+  const endCountdown = useEndCountdown(bowId);
+  return useWorldWrite(
     (settings, vars: { equipmentId: number; on: boolean }) =>
       setEquipmentOn({ data: { ...settings, bowId, ...vars } }),
     (world, vars) =>
@@ -194,7 +217,13 @@ export const useSetEquipmentOn = (bowId: number) =>
           ),
         };
       }),
+    (vars) => {
+      if (!vars.on) {
+        endCountdown(vars.equipmentId);
+      }
+    },
   );
+};
 
 export const useSetFilterSpeed = (bowId: number) =>
   useWorldWrite(
@@ -391,37 +420,37 @@ export const useSetLightShow = (bowId: number) =>
       })),
   );
 
-// patches the body's spillover and its filter's speed, then re-reads the world
+// patches the body's spillover and its filter's speed
 export const useSetSpillover = (bowId: number) => {
-  const { host, port } = useSettings();
-  const updateWorld = useUpdateWorld();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (vars: { on: boolean; speed: number }) =>
-      setSpillover({ data: { host, port, bowId, ...vars } }),
-    onSuccess: (_, vars) => {
-      updateWorld((world) =>
-        patchBow(world, bowId, (bow) =>
-          bow.spillover
-            ? {
-                ...bow,
-                // off keeps the last speed
-                spillover: {
-                  ...bow.spillover,
-                  on: vars.on,
-                  speed: vars.on ? vars.speed : bow.spillover.speed,
-                },
-                filters: bow.filters.map((f) =>
-                  vars.on ? { ...f, on: true, speed: vars.speed } : f,
-                ),
-              }
-            : bow,
-        ),
-      );
-      void qc.invalidateQueries({ queryKey: queryKeys.world(host, port) });
+  const endCountdown = useEndCountdown(bowId);
+  return useWorldWrite(
+    (settings, vars: { filterId: number; on: boolean; speed: number }) =>
+      setSpillover({
+        data: { ...settings, bowId, on: vars.on, speed: vars.speed },
+      }),
+    (world, vars) =>
+      patchBow(world, bowId, (bow) =>
+        bow.spillover
+          ? {
+              ...bow,
+              // off keeps the last speed
+              spillover: {
+                ...bow.spillover,
+                on: vars.on,
+                speed: vars.on ? vars.speed : bow.spillover.speed,
+              },
+              filters: bow.filters.map((f) =>
+                vars.on ? { ...startedFilter(f, true), speed: vars.speed } : f,
+              ),
+            }
+          : bow,
+      ),
+    (vars) => {
+      if (!vars.on) {
+        endCountdown(vars.filterId);
+      }
     },
-    onError: notifyError,
-  });
+  );
 };
 
 export const useSetChlorinatorEnable = (bowId: number) =>
@@ -509,13 +538,17 @@ export const useStartCountdown = (bowId: number) => {
         vars.equipmentId,
       );
       const durationMs = (vars.hours * 60 + vars.minutes) * 60_000;
+      const now = Date.now();
 
       updateWorld((world) =>
         patchBow(world, bowId, (bow) =>
           patchCountdown(bow, vars.target, vars.equipmentId, true),
         ),
       );
-      qc.setQueryData(countdownKey, { seconds: durationMs / 1000 });
+      qc.setQueryData<CountdownLeft>(countdownKey, {
+        seconds: durationMs / 1000,
+        started: { at: now, endsAt: now + durationMs },
+      });
 
       const refresh = () => void refreshWorldFresh(qc, host, port);
       const reread = () => {
