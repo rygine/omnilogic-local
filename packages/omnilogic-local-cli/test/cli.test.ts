@@ -643,6 +643,10 @@ describe("command", () => {
       {
         answers: {
           ...POOL_TEMP,
+          [SWITCH_OPCODE.RequestConfiguration]: CONFIG_XML.replace(
+            "<CHECKSUM>2824508",
+            "<CHECKSUM>2824509",
+          ),
           [SWITCH_OPCODE.GetTelemetry]: TELEMETRY_XML.replace(
             'configChksum="2824508"',
             'configChksum="2824509"',

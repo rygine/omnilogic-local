@@ -48,8 +48,8 @@ await omni.refresh({ refetch: true });
 ```
 
 Telemetry carries a checksum of the configuration. After the first call,
-`refresh()` fetches the configuration again only when that checksum changes, or
-when you pass `refetch: true`.
+`refresh()` fetches the configuration again only when that checksum differs from
+the cached configuration's, or when you pass `refetch: true`.
 
 ## `telemetry` and `config`
 

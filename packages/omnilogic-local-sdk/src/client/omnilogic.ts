@@ -688,7 +688,7 @@ export class OmniLogic {
       });
       const configStarted = Date.now();
       const config = await this.fetchConfig();
-      this.#configChecksum = newChecksum ?? config.checksum;
+      this.#configChecksum = config.checksum;
       omnilogicLog.trace("config fetched", { ms: Date.now() - configStarted });
       this.#adopt(config);
     } else {

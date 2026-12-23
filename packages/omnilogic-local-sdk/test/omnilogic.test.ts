@@ -79,7 +79,7 @@ describe("OmniLogic", () => {
             },
           };
         },
-        config: () => ({ backyard: { bodiesOfWater: [] } }),
+        config: () => ({ checksum, backyard: { bodiesOfWater: [] } }),
       },
       { cacheTTL: 3600 },
     );
@@ -160,6 +160,27 @@ describe("OmniLogic", () => {
     expect(telemetry).toBe(2);
   });
 
+  it("fetches the config again when the one it got lags telemetry", async () => {
+    let configChecksum = 7;
+    const { omni } = makeRecorder({
+      telemetry: () => ({
+        backyard: { configChksum: 8, mspVersion: "R1", state: 1 },
+      }),
+      config: () => ({
+        checksum: configChecksum,
+        backyard: { bodiesOfWater: [] },
+      }),
+    });
+
+    await omni.refresh();
+    expect(omni.config.checksum).toBe(7);
+
+    configChecksum = 8;
+    await omni.command("SetBeeper", { data: 1 });
+    await omni.refresh();
+    expect(omni.config.checksum).toBe(8);
+  });
+
   it("starts dirty, skips a fresh refresh, refetches config only when the checksum moves", async () => {
     const calls = { telemetry: 0, config: 0 };
     let checksum = 7;
@@ -173,7 +194,7 @@ describe("OmniLogic", () => {
         },
         config: () => {
           calls.config++;
-          return { backyard: { bodiesOfWater: [] } };
+          return { checksum, backyard: { bodiesOfWater: [] } };
         },
       },
       { cacheTTL: 3600 },

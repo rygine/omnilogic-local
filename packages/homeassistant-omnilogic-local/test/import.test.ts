@@ -276,7 +276,10 @@ describe("ScheduleImport", () => {
     const t = await make({
       disableImportedSchedules: true,
       config: () => {
-        let xml = configXml();
+        let xml = configXml().replace(
+          /<CHECKSUM>\d+/,
+          `<CHECKSUM>${1 + disabledIds().size}`,
+        );
         for (const id of disabledIds()) {
           xml = xml.replace(
             new RegExp(

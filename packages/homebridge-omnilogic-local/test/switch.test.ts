@@ -82,7 +82,9 @@ describe("theme switch", () => {
     const { lines, log } = recordingLog();
     const service = new Service.Switch("Party Theme");
     attachThemeSwitch(attachment(service, t.session, log), { themeId: 29 });
-    xml = xml.replace(/<Groups>[\s\S]*<\/Groups>/, "");
+    xml = xml
+      .replace(/<Groups>[\s\S]*<\/Groups>/, "")
+      .replace(/<CHECKSUM>\d+/, "<CHECKSUM>2");
     // the controller announces a changed config through the checksum
     t.telemetry.backyard.configChksum = 2;
     await t.session.refresh();

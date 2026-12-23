@@ -450,7 +450,9 @@ describe("configuration changes", () => {
     await t.bridge.handle("homeassistant/device/omnilogic_22/config", "{}");
 
     // remove the blower relay
-    xml = xml.replace(/<Relay>[\s\S]*?<\/Relay>/, "");
+    xml = xml
+      .replace(/<Relay>[\s\S]*?<\/Relay>/, "")
+      .replace(/<CHECKSUM>\d+/, "<CHECKSUM>2");
     telemetry.backyard.configChksum = 2;
     telemetry.relays = [];
     await t.bridge.poll();
@@ -462,12 +464,13 @@ describe("configuration changes", () => {
     // a controller whose config follows the schedule delete sent
     const t = setup({
       config: () =>
-        t.sent.some((s) => s.name === "DeleteUIScheduleCmd")
+        (t.sent.some((s) => s.name === "DeleteUIScheduleCmd")
           ? configXml().replace(
               /<sche>(?:(?!<\/sche>)[\s\S])*<schedule-system-id>21<\/schedule-system-id>[\s\S]*?<\/sche>/,
               "",
             )
-          : configXml(),
+          : configXml()
+        ).replace(/<CHECKSUM>\d+/, `<CHECKSUM>${1 + t.sent.length}`),
     });
     t.omni.fetchTelemetry = <R extends boolean = false>(_options?: {
       raw?: R;

@@ -5,7 +5,8 @@ const base: Telemetry = {
   version: "1",
   backyard: {
     airTemp: 78,
-    configChksum: 1,
+    // the checksum in config.xml
+    configChksum: 2824508,
     mspVersion: "R0502000",
     state: 1,
     statusVersion: 1,
