@@ -100,19 +100,21 @@ const CAP = {
 
 // the three fetches
 const FETCHES = {
-  config: async (o: OmniLogic, store: Store) => {
-    const xml = await o.fetchConfig({ raw: true });
-    const parsed = parseConfig(xml);
-    store.cacheConfig(parsed);
-    return { xml, parsed };
+  config: {
+    fetch: (o: OmniLogic) => o.fetchConfig({ raw: true }),
+    parse: (xml: string, store: Store) => {
+      const config = parseConfig(xml);
+      store.cacheConfig(config);
+      return config;
+    },
   },
-  telemetry: async (o: OmniLogic) => {
-    const xml = await o.fetchTelemetry({ raw: true });
-    return { xml, parsed: parseTelemetry(xml) };
+  telemetry: {
+    fetch: (o: OmniLogic) => o.fetchTelemetry({ raw: true }),
+    parse: parseTelemetry,
   },
-  sysinfo: async (o: OmniLogic) => {
-    const xml = await o.fetchSysInfo({ raw: true });
-    return { xml, parsed: parseSysInfo(xml) };
+  sysinfo: {
+    fetch: (o: OmniLogic) => o.fetchSysInfo({ raw: true }),
+    parse: parseSysInfo,
   },
 };
 
@@ -295,8 +297,16 @@ const dispatch = async (argv: string[], io: Io): Promise<number> => {
   }
 
   say(`${job.command}: fetching from ${host}:${port}`);
-  const { xml, parsed } = await FETCHES[job.command](session(), store);
-  out(format === "json" ? JSON.stringify(parsed, null, 2) : xml);
+  const { fetch, parse } = FETCHES[job.command];
+  const xml = await fetch(session());
+  // a reply that will not parse is still shown
+  if (format === "xml") {
+    out(xml);
+  }
+  const parsed = parse(xml, store);
+  if (format === "json") {
+    out(JSON.stringify(parsed, null, 2));
+  }
   return 0;
 };
 

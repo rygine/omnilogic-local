@@ -196,13 +196,23 @@ describe("the fetches", () => {
     error.mockRestore();
   });
 
-  it("reports a transport failure on one line with exit 1", async () => {
-    const r = await cli(["telemetry", ...HOST], {
-      answers: { [SWITCH_OPCODE.GetTelemetry]: "<nope/>" },
-    });
-    expect(r.code).toBe(1);
-    expect(r.stderr).toContain("no <STATUS> element");
-  });
+  it.each([
+    ["config", SWITCH_OPCODE.RequestConfiguration],
+    ["telemetry", SWITCH_OPCODE.GetTelemetry],
+    ["sysinfo", SWITCH_OPCODE.GetSysInfo],
+  ])(
+    "prints a %s reply that will not parse as XML only",
+    async (name, opcode) => {
+      const answers = { [opcode]: "<nope/>" };
+      const xml = await cli([name, ...HOST], { answers });
+      expect(xml.stdout).toBe("<nope/>\n");
+      expect(xml.stderr).toContain("Malformed reply");
+      expect(xml.code).toBe(1);
+      const json = await cli([name, ...HOST, "--format", "json"], { answers });
+      expect(json.stdout).toBe("");
+      expect(json.code).toBe(1);
+    },
+  );
 });
 
 describe("info", () => {
