@@ -88,7 +88,7 @@ const Logs = () => {
   } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const pageSize = useLogsPageSize();
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
   const setPage = (next: number) =>
     void navigate({
@@ -133,13 +133,13 @@ const Logs = () => {
     placeholderData: keepPreviousData,
   });
 
-  const toggle = (key: string) =>
+  const toggle = (id: number) =>
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) {
-        next.delete(key);
+      if (next.has(id)) {
+        next.delete(id);
       } else {
-        next.add(key);
+        next.add(id);
       }
       return next;
     });
@@ -195,7 +195,7 @@ const Logs = () => {
               Page {page} of {Math.max(q.data.pageCount, 1)} · {q.data.total}{" "}
               results
             </Text>
-            <PerPage pageSize={pageSize} />
+            <PerPage pageSize={pageSize} onChange={() => setPage(1)} />
           </Group>
           <Table highlightOnHover verticalSpacing="sm">
             <Table.Thead>
@@ -214,15 +214,14 @@ const Logs = () => {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {q.data.entries.map((entry, i) => {
-                const key = `${page}-${i}`;
+              {q.data.entries.map((entry) => {
                 const errors = entry.errors ?? [];
                 const expandable = errors.length > 0;
-                const open = expandable && expanded.has(key);
+                const open = expandable && expanded.has(entry.id);
                 return (
-                  <Fragment key={key}>
+                  <Fragment key={entry.id}>
                     <Table.Tr
-                      onClick={expandable ? () => toggle(key) : undefined}
+                      onClick={expandable ? () => toggle(entry.id) : undefined}
                       style={{
                         cursor: expandable ? "pointer" : undefined,
                         // the error sits directly under its row
@@ -273,7 +272,7 @@ const Logs = () => {
               withEdges
               size="md"
             />
-            <PerPage pageSize={pageSize} />
+            <PerPage pageSize={pageSize} onChange={() => setPage(1)} />
           </Group>
         </>
       )}
@@ -333,7 +332,14 @@ const SortHeader = ({
   </Table.Th>
 );
 
-const PerPage = ({ pageSize }: { pageSize: number }) => (
+const PerPage = ({
+  pageSize,
+  onChange,
+}: {
+  pageSize: number;
+  // after the new size is stored
+  onChange: () => void;
+}) => (
   <Group gap="xs" align="center" wrap="nowrap">
     <Select
       aria-label="Results per page"
@@ -342,6 +348,7 @@ const PerPage = ({ pageSize }: { pageSize: number }) => (
       onChange={(v) => {
         if (v !== null) {
           setLogsPageSize(Number(v));
+          onChange();
         }
       }}
       allowDeselect={false}

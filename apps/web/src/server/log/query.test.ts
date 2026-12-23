@@ -50,6 +50,7 @@ it("returns parsed entries with a total and computed page count", async () => {
     "2026-08-06T11:00:00.000Z",
   );
   expect(result.entries[0]).toMatchObject({
+    id: 2,
     op: "deleteItem",
     ok: true,
     durationMs: 12,

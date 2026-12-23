@@ -6,6 +6,7 @@ import type { LogQueryResult } from "@/server/log/query";
 const result: LogQueryResult = {
   entries: [
     {
+      id: 1,
       time: new Date("2026-08-30T00:00:00.000Z"),
       op: "getWorld",
       ok: true,

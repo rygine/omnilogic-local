@@ -8,6 +8,7 @@ const LOG_PAGE_SIZE = 100;
 
 // one controller access, as the page reads it
 export type LogEntry = {
+  id: number;
   time: Date;
   // the operation, such as getWorld or setFilterSpeed
   op: string;
@@ -43,12 +44,13 @@ const errorsOf = (value: string | null): string[] | undefined => {
   }
 };
 
-const toEntry = (row: LogRow): LogEntry | undefined => {
+const toEntry = (row: LogRow & { id: number }): LogEntry | undefined => {
   const time = new Date(row.time);
   if (Number.isNaN(time.getTime())) {
     return undefined;
   }
   return {
+    id: row.id,
     time,
     op: row.op,
     ok: row.ok,
@@ -95,9 +97,8 @@ export const queryLogs = async (
 export const listLogOperations = async (
   client: PrismaClient = prisma,
 ): Promise<string[]> => {
-  const rows = await client.log.findMany({
-    distinct: ["op"],
-    select: { op: true },
+  const rows = await client.log.groupBy({
+    by: ["op"],
     orderBy: { op: "asc" },
   });
   return rows.map((row) => row.op);
