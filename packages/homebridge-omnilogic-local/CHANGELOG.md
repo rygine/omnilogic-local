@@ -3,6 +3,10 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.2.0-beta
+
+- Added a fan for auxiliary pumps with more than one speed
+
 ## 1.1.0
 
 - Added a choice to show 0°F on a thermostat or water temperature sensor while
