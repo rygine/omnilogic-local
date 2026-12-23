@@ -3,6 +3,11 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1
+
+- Changed `config`, `telemetry`, and `sysinfo` to print XML before parsing it
+- Upgraded `@rygine/omnilogic-local-sdk` to `1.0.1`
+
 ## 1.0.0
 
 - Upgraded `@rygine/omnilogic-local-sdk` to `1.0.0`

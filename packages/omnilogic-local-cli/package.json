@@ -1,6 +1,6 @@
 {
   "name": "@rygine/omnilogic-local-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Command line for local control of Hayward OmniLogic pool controllers",
   "keywords": [
     "cli",
@@ -40,7 +40,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rygine/omnilogic-local-sdk": "^1.0.0"
+    "@rygine/omnilogic-local-sdk": "^1.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
