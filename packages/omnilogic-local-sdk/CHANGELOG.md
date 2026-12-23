@@ -3,6 +3,10 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1
+
+- Fixed `refresh()` caching an outdated configuration as current
+
 ## 1.0.0
 
 - Upgraded `fast-xml-parser` to `5.12.1`
