@@ -13,7 +13,8 @@ type When = {
   days: number;
 };
 
-// when a schedule runs: the two endpoints and the days, and whether they changed
+// when a schedule runs: the two endpoints and the days, whether
+// they changed, and whether every time is filled in
 export const useScheduleWhen = (
   initial: When,
 ): {
@@ -26,6 +27,7 @@ export const useScheduleWhen = (
     daysActive: number;
   };
   changed: boolean;
+  valid: boolean;
 } => {
   const [opened] = useState(initial);
   const [startMode, setStartMode] = useState(initial.startMode);
@@ -51,6 +53,9 @@ export const useScheduleWhen = (
       endMode !== opened.endMode ||
       endTime !== opened.endTime ||
       days !== opened.days,
+    valid:
+      (startMode !== "clock" || startTime !== "") &&
+      (endMode !== "clock" || endTime !== ""),
     fields: (
       <>
         <Group grow align="flex-start">

@@ -105,7 +105,10 @@ export const ScheduleCreate = ({
         <Button variant="default" onClick={onDone}>
           Cancel
         </Button>
-        <Button loading={mut.isPending} disabled={!target} onClick={create}>
+        <Button
+          loading={mut.isPending}
+          disabled={!target || !when.valid}
+          onClick={create}>
           Create
         </Button>
       </Group>

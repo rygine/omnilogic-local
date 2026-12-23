@@ -37,6 +37,7 @@ export const TimeField = ({
           type="time"
           value={time}
           onChange={(e) => onTimeChange(e.currentTarget.value)}
+          error={time === "" && "Enter a time."}
         />
       )}
       <Group gap={2} justify="center">

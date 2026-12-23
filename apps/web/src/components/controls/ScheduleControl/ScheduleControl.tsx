@@ -91,7 +91,10 @@ export const ScheduleControl = ({
           <Button variant="default" onClick={onDone}>
             Cancel
           </Button>
-          <Button loading={editMut.isPending} onClick={save}>
+          <Button
+            loading={editMut.isPending}
+            disabled={!when.valid}
+            onClick={save}>
             Save
           </Button>
         </Group>
