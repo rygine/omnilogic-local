@@ -188,6 +188,41 @@ describe("filter fan", () => {
     expect(sent.at(-1)?.params.isOn).toBe(80);
   });
 
+  it("turned on again before a read shows the off, starts at the speed it ran at", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, handle, sent, telemetry, session } = await filterFan();
+    const before = sent.length;
+    await set(service, Characteristic.On, false);
+    await set(service, Characteristic.On, true);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([0, 58]);
+    // the pump has stopped and has yet to prime
+    telemetry.filters[0]!.filterState = 0;
+    telemetry.filters[0]!.filterSpeed = 0;
+    await session.refresh();
+    handle.update();
+    expect(read(service, Characteristic.On)).toBe(true);
+  });
+
+  it("does not lock the pumps for a pump that kept running after an off", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent, session } = await filterFan("percent");
+    await set(service, Characteristic.On, false);
+    await session.refresh();
+    await session.refresh();
+    await set(service, Characteristic.RotationSpeed, 70);
+    await set(service, Characteristic.RotationSpeed, 75);
+    expect(sent.at(-1)?.params.isOn).toBe(75);
+  });
+
+  it("sends the on again after one that failed right after an off", async () => {
+    const { service, sent, omni } = await filterFan();
+    await set(service, Characteristic.On, false);
+    vi.spyOn(omni, "command").mockRejectedValueOnce(new Error("timed out"));
+    await expect(set(service, Characteristic.On, true)).rejects.toBeDefined();
+    await set(service, Characteristic.On, true);
+    expect(sent.at(-1)?.params.isOn).toBe(58);
+  });
+
   it("is off while the pump reports a state but no speed, and on resumes the last speed", async () => {
     const { service, handle, sent, telemetry, session } = await filterFan();
     telemetry.filters[0]!.filterState = 11;

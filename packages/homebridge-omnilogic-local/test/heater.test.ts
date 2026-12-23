@@ -122,10 +122,13 @@ describe("heater thermostat", () => {
     });
   });
 
-  it("Heat arms the off timer and Off clears it", async () => {
-    const { service, calls } = await thermostat();
+  it("Heat arms the off timer and the read after Off clears it", async () => {
+    const { service, handle, calls, session } = await thermostat();
     await set(service, Characteristic.TargetHeatingCoolingState, 1);
     await set(service, Characteristic.TargetHeatingCoolingState, 0);
+    expect(calls).toEqual(["arm"]);
+    await session.refresh();
+    handle.update();
     expect(calls).toEqual(["arm", "clear"]);
   });
 
@@ -147,6 +150,15 @@ describe("heater thermostat", () => {
     await session.refresh();
     await set(service, Characteristic.TargetHeatingCoolingState, 1);
     expect(calls).toEqual([]);
+  });
+
+  it("turned on again before a read shows the off, arms the off timer", async () => {
+    const { service, calls, telemetry, session } = await thermostat();
+    telemetry.virtualHeaters[0]!.enable = 1;
+    await session.refresh();
+    await set(service, Characteristic.TargetHeatingCoolingState, 0);
+    await set(service, Characteristic.TargetHeatingCoolingState, 1);
+    expect(calls).toEqual(["arm"]);
   });
 
   it("arms the off timer even when the write fails", async () => {
@@ -314,12 +326,91 @@ describe("heater switch", () => {
     expect(calls).toEqual([]);
   });
 
+  it("turned on again before a read shows the off, arms the off timer", async () => {
+    const { service, calls, telemetry, session } = await heaterSwitch();
+    telemetry.virtualHeaters[0]!.enable = 1;
+    await session.refresh();
+    await set(service, Characteristic.On, false);
+    await set(service, Characteristic.On, true);
+    expect(calls).toEqual(["arm"]);
+  });
+
+  it("turned on again after an off and failed reads, arms the off timer", async () => {
+    const { service, calls, omni, telemetry, session } = await heaterSwitch();
+    telemetry.virtualHeaters[0]!.enable = 1;
+    await session.refresh();
+    await set(service, Characteristic.On, false);
+    vi.spyOn(omni, "refresh")
+      .mockRejectedValueOnce(new Error("timed out"))
+      .mockRejectedValueOnce(new Error("timed out"));
+    await session.refresh();
+    await session.refresh();
+    await set(service, Characteristic.On, true);
+    expect(calls).toEqual(["arm"]);
+  });
+
+  it("keeps the off timer when the controller drops the off", async () => {
+    const { service, handle, calls, telemetry, session } = await heaterSwitch();
+    telemetry.virtualHeaters[0]!.enable = 1;
+    await session.refresh();
+    await set(service, Characteristic.On, false);
+    await session.refresh();
+    handle.update();
+    expect(calls).toEqual([]);
+  });
+
+  it("ignores a read that began before the last tap", async () => {
+    const { service, handle, calls, omni, telemetry, session } =
+      await heaterSwitch();
+    telemetry.virtualHeaters[0]!.enable = 1;
+    await session.refresh();
+    let answer = () => {};
+    vi.spyOn(omni, "refresh").mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve();
+        }),
+    );
+    const poll = session.refresh();
+    await set(service, Characteristic.On, false);
+    await set(service, Characteristic.On, true);
+    answer();
+    await poll;
+    handle.update();
+    // the first read after the taps still shows the off
+    telemetry.virtualHeaters[0]!.enable = 0;
+    await session.refresh();
+    handle.update();
+    expect(calls).toEqual(["arm"]);
+  });
+
+  it("stays off when turned off between the set point and the enable", async () => {
+    const { service, sent, omni } = await heaterSwitch(88);
+    const before = sent.length;
+    const command = omni.command.bind(omni);
+    let acked = () => {};
+    vi.spyOn(omni, "command").mockImplementationOnce(async (...args) => {
+      await new Promise<void>((resolve) => {
+        acked = resolve;
+      });
+      return command(...args);
+    });
+    const on = set(service, Characteristic.On, true);
+    await set(service, Characteristic.On, false);
+    acked();
+    await expect(on).rejects.toBeDefined();
+    expect(sent.slice(before).map((s) => [s.name, s.params.data])).toEqual([
+      ["SetHeaterEnable", 0],
+      ["SetUIHeaterCmd", 88],
+    ]);
+  });
+
   it("logs what it sent, and that a refused set reverts", async () => {
     const t = await readySession();
     const { lines, log } = recordingLog();
     const service = new Service.Switch("Pool Heater");
     let armed = false;
-    attachHeaterSwitch(attachment(service, t.session, log), {
+    const handle = attachHeaterSwitch(attachment(service, t.session, log), {
       bodyId: 1,
       setPoint: 88,
       offAfter: 60,
@@ -332,13 +423,14 @@ describe("heater switch", () => {
     await set(service, Characteristic.On, true);
     expect(lines.at(-1)).toBe("Pool Heater: on at 88°F for 60 minutes");
     await set(service, Characteristic.On, false);
-    expect(lines.slice(-2)).toEqual([
-      "Pool Heater: timer canceled",
-      "Pool Heater: off",
-    ]);
-    await set(service, Characteristic.On, false);
     expect(lines.at(-1)).toBe("Pool Heater: off");
-    expect(lines.at(-2)).not.toBe("Pool Heater: timer canceled");
+    await t.session.refresh();
+    handle.update();
+    handle.update();
+    expect(lines.slice(-2)).toEqual([
+      "Pool Heater: off",
+      "Pool Heater: timer canceled, the heater is off",
+    ]);
     vi.spyOn(t.omni, "command").mockRejectedValueOnce(new Error("timed out"));
     await expect(set(service, Characteristic.On, true)).rejects.toBeDefined();
     expect(lines.at(-1)).toBe(
@@ -400,14 +492,13 @@ describe("heater switch", () => {
     expect(calls).toEqual(["arm"]);
   });
 
-  it("off disables the heater and clears the off timer", async () => {
-    const { service, sent, calls } = await heaterSwitch(88);
+  it("off disables the heater", async () => {
+    const { service, sent } = await heaterSwitch(88);
     await set(service, Characteristic.On, false);
     expect(sent.at(-1)).toMatchObject({
       name: "SetHeaterEnable",
       params: { data: 0 },
     });
-    expect(calls).toEqual(["clear"]);
   });
 });
 

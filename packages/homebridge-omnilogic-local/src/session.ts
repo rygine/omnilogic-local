@@ -31,6 +31,8 @@ export class ControllerSession extends EventEmitter<{
   #firmwareRefused = false;
   #stopped = false;
   #inFlight: Promise<boolean> | null = null;
+  // the last on or off sent to each piece of equipment, and the good reads begun since
+  #sent = new Map<number, { on: boolean; reads: number }>();
 
   constructor(
     omni: OmniLogic,
@@ -55,9 +57,13 @@ export class ControllerSession extends EventEmitter<{
   }
 
   async #refreshNow(): Promise<boolean> {
+    const sentBefore = [...this.#sent.values()];
     let ok: boolean;
     try {
       await this.omni.refresh();
+      for (const last of sentBefore) {
+        last.reads += 1;
+      }
       this.#read = true;
       if (this.faulted) {
         this.faulted = false;
@@ -139,6 +145,42 @@ export class ControllerSession extends EventEmitter<{
       clearTimeout(this.#primingPoll);
       this.#primingPoll = null;
     }
+  }
+
+  // notes an on or off before its write, returns the undo for a write that failed
+  sending(equipmentId: number, on: boolean): () => void {
+    const before = this.#sent.get(equipmentId);
+    const mine = { on, reads: 0 };
+    this.#sent.set(equipmentId, mine);
+    return () => {
+      if (this.#sent.get(equipmentId) !== mine) {
+        return;
+      }
+      if (before === undefined) {
+        this.#sent.delete(equipmentId);
+      } else {
+        this.#sent.set(equipmentId, before);
+      }
+    };
+  }
+
+  // the last thing sent was an off, and the reads may not show it yet
+  stopping(equipmentId: number): boolean {
+    const last = this.#sent.get(equipmentId);
+    return last?.on === false && last.reads < 2;
+  }
+
+  // false for a state read before the last on or off took effect
+  seen(equipmentId: number, on: boolean): boolean {
+    const last = this.#sent.get(equipmentId);
+    if (last === undefined) {
+      return true;
+    }
+    if (last.reads === 0 || last.on !== on) {
+      return false;
+    }
+    this.#sent.delete(equipmentId);
+    return true;
   }
 
   // seconds, 0 when the filter does not prime
