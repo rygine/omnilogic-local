@@ -1,6 +1,6 @@
 {
   "name": "@rygine/homeassistant-omnilogic-local",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Home Assistant bridge for local control of Hayward OmniLogic pool controllers",
   "keywords": [
     "hayward",
@@ -39,7 +39,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@rygine/omnilogic-local-sdk": "^1.0.0",
+    "@rygine/omnilogic-local-sdk": "^1.0.1",
     "mqtt": "^5.18.0"
   },
   "devDependencies": {
