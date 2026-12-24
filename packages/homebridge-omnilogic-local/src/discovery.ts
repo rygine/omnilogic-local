@@ -29,7 +29,7 @@ export type Exposable = {
   // the body of water it belongs to, or the backyard's own id
   bodyId?: number;
   defaultName: string;
-  // a filter pump
+  // a filter pump, an auxiliary pump, or spillover
   speedType?: SpeedType;
   minSpeed?: number;
   maxSpeed?: number;
@@ -55,11 +55,34 @@ export type Exposable = {
 };
 
 // "Pool" + "Pool Lights" stays "Pool Lights"
-const named = (body: string, name: string): string =>
+const nameWithBody = (body: string, name: string): string =>
   name.toLowerCase().startsWith(body.toLowerCase()) ? name : `${body} ${name}`;
 
 type LightConfig = MSPConfig["backyard"]["colorLogicLights"][number];
 type RelayConfig = MSPConfig["backyard"]["relays"][number];
+type BodyConfig = MSPConfig["backyard"]["bodiesOfWater"][number];
+type PumpConfig =
+  | NonNullable<BodyConfig["filter"]>
+  | BodyConfig["pumps"][number];
+
+const pumpSpeeds = (
+  pump: PumpConfig,
+  type: string,
+  lastSpeed: number | undefined,
+) => {
+  const speedType = pumpSpeedType(type);
+  return {
+    speedType,
+    minSpeed: pump.minPumpSpeed,
+    maxSpeed: pump.maxPumpSpeed,
+    presets: presetsFor(speedType, {
+      low: pump.vspLowPumpSpeed,
+      medium: pump.vspMediumPumpSpeed,
+      high: pump.vspHighPumpSpeed,
+    }),
+    lastSpeed: lastSpeed || undefined,
+  };
+};
 
 const lightEntry = (
   light: LightConfig,
@@ -106,14 +129,14 @@ export const discover = (
       kind: "airTemp",
       body: backyard.name,
       bodyId: backyard.systemId,
-      defaultName: named(backyard.name, "Air Temperature Sensor"),
+      defaultName: nameWithBody(backyard.name, "Air Temperature Sensor"),
     },
     ...backyard.colorLogicLights.map((l) =>
       lightEntry(
         l,
         backyard.name,
         backyard.systemId,
-        named(backyard.name, l.name),
+        nameWithBody(backyard.name, l.name),
         telemetry,
       ),
     ),
@@ -122,7 +145,7 @@ export const discover = (
         r,
         backyard.name,
         backyard.systemId,
-        named(backyard.name, r.name),
+        nameWithBody(backyard.name, r.name),
       ),
     ),
   ];
@@ -131,26 +154,17 @@ export const discover = (
     const bodyId = body.systemId;
     if (body.filter) {
       const filterId = body.filter.systemId;
-      const speedType = pumpSpeedType(body.filter.filterType);
-      const pump = {
-        speedType,
-        minSpeed: body.filter.minPumpSpeed,
-        maxSpeed: body.filter.maxPumpSpeed,
-        presets: presetsFor(speedType, {
-          low: body.filter.vspLowPumpSpeed,
-          medium: body.filter.vspMediumPumpSpeed,
-          high: body.filter.vspHighPumpSpeed,
-        }),
-        lastSpeed:
-          telemetry?.filters.find((f) => f.systemId === filterId)?.lastSpeed ||
-          undefined,
-      };
+      const pump = pumpSpeeds(
+        body.filter,
+        body.filter.filterType,
+        telemetry?.filters.find((f) => f.systemId === filterId)?.lastSpeed,
+      );
       out.push({
         id: filterId,
         kind: "filter",
         body: b,
         bodyId,
-        defaultName: named(b, body.filter.name),
+        defaultName: nameWithBody(b, body.filter.name),
         ...pump,
       });
       if (
@@ -191,17 +205,19 @@ export const discover = (
         kind: "chlorinator",
         body: b,
         bodyId,
-        defaultName: named(b, body.chlorinator.name),
+        defaultName: nameWithBody(b, body.chlorinator.name),
         output: telemetry?.chlorinators.find(
           (c) => c.systemId === chlorinatorId,
         )?.timedPercent,
       });
     }
     for (const light of body.colorLogicLights) {
-      out.push(lightEntry(light, b, bodyId, named(b, light.name), telemetry));
+      out.push(
+        lightEntry(light, b, bodyId, nameWithBody(b, light.name), telemetry),
+      );
     }
     for (const relay of body.relays) {
-      out.push(relayEntry(relay, b, bodyId, named(b, relay.name)));
+      out.push(relayEntry(relay, b, bodyId, nameWithBody(b, relay.name)));
     }
     for (const pump of body.pumps) {
       out.push({
@@ -209,7 +225,12 @@ export const discover = (
         kind: "pump",
         body: b,
         bodyId,
-        defaultName: named(b, pump.name),
+        defaultName: nameWithBody(b, pump.name),
+        ...pumpSpeeds(
+          pump,
+          pump.type,
+          telemetry?.pumps.find((p) => p.systemId === pump.systemId)?.lastSpeed,
+        ),
       });
     }
     out.push({

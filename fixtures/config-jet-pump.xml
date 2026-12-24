@@ -1,0 +1,2447 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--Settings for MSP-->
+<MSPConfig>
+    <System>
+        <Msp-Vsp-Speed-Format>Percent</Msp-Vsp-Speed-Format>
+        <Msp-Time-Format>12 Hour Format</Msp-Time-Format>
+        <TimeZone>-300</TimeZone>
+        <DST>yes</DST>
+        <InternetTime>on</InternetTime>
+        <Units>Standard</Units>
+        <Msp-Chlor-Display>Salt</Msp-Chlor-Display>
+        <Msp-Language>English</Msp-Language>
+        <UI-Display-Mode>standard</UI-Display-Mode>
+        <UI-MoodColor-Enabled>No</UI-MoodColor-Enabled>
+        <UI-Heater-SimpleMode>Yes</UI-Heater-SimpleMode>
+        <UI-Filter-SimpleMode>Yes</UI-Filter-SimpleMode>
+        <UI-Lights-SimpleMode>Yes</UI-Lights-SimpleMode>
+    </System>
+    <Backyard>
+        MSP Configuration
+        <System-Id>0</System-Id>
+        <Name>Backyard</Name>
+        <Service-Mode-Timeout>0</Service-Mode-Timeout>
+        <Sensor>
+            <System-Id>10</System-Id>
+            <Name>AirSensor</Name>
+            <Type>SENSOR_AIR_TEMP</Type>
+            <Units>UNITS_FAHRENHEIT</Units>
+            <Operation>
+                PEO_GET_VALUE
+                <Action>
+                    <Action-Function>ACT_FNC_GET_AIR_TEMP</Action-Function>
+                    <Action-Data1>19</Action-Data1>
+                    <Action-Data2>4</Action-Data2>
+                    <Action-Data3>0</Action-Data3>
+                </Action>
+            </Operation>
+        </Sensor>
+        <Body-of-water>
+            01
+            <System-Id>1</System-Id>
+            <Name>Pool</Name>
+            <Type>BOW_POOL</Type>
+            <Shared-Type>BOW_NO_EQUIPMENT_SHARED</Shared-Type>
+            <Shared-Priority>SHARED_EQUIPMENT_LOW_PRIORITY</Shared-Priority>
+            <Shared-Equipment-System-ID>0</Shared-Equipment-System-ID>
+            <Supports-Spillover>no</Supports-Spillover>
+            <Use-Spillover-For-Filter-Operations>no</Use-Spillover-For-Filter-Operations>
+            <Size-In-Gallons>0</Size-In-Gallons>
+            <Filter>
+                <System-Id>2</System-Id>
+                <Name>Filter Pump</Name>
+                <Shared-Type>BOW_NO_EQUIPMENT_SHARED</Shared-Type>
+                <Filter-Type>FMT_VARIABLE_SPEED_PUMP</Filter-Type>
+                <Max-Pump-Speed>100</Max-Pump-Speed>
+                <Min-Pump-Speed>30</Min-Pump-Speed>
+                <Max-Pump-RPM>3000</Max-Pump-RPM>
+                <Min-Pump-RPM>600</Min-Pump-RPM>
+                <Min-Priming-Interval>30</Min-Priming-Interval>
+                <Priming-Enabled>no</Priming-Enabled>
+                <Priming-Duration>180</Priming-Duration>
+                <Cooldown-Duration>300</Cooldown-Duration>
+                <Shutdown-Request-Timeout>300</Shutdown-Request-Timeout>
+                <No-Water-Flow-Timeout-Enable>no</No-Water-Flow-Timeout-Enable>
+                <No-Water-Flow-Timeout-Timeout>900</No-Water-Flow-Timeout-Timeout>
+                <Valve-Change-Off-Enable>no</Valve-Change-Off-Enable>
+                <Valve-Change-Off-Duration>35</Valve-Change-Off-Duration>
+                <Freeze-Protect-Enable>no</Freeze-Protect-Enable>
+                <Freeze-Protect-Temp>38</Freeze-Protect-Temp>
+                <Freeze-Protect-Speed>50</Freeze-Protect-Speed>
+                <Shared-Filter-Timeout>0</Shared-Filter-Timeout>
+                <Filter-Valve-Position>FLT_DONT_CHANGE_VALVES</Filter-Valve-Position>
+                <Vsp-Low-Pump-Speed>50</Vsp-Low-Pump-Speed>
+                <Vsp-Medium-Pump-Speed>65</Vsp-Medium-Pump-Speed>
+                <Vsp-High-Pump-Speed>80</Vsp-High-Pump-Speed>
+                <Vsp-Custom-Pump-Speed>0</Vsp-Custom-Pump-Speed>
+                <Freeze-Protect-Override-Interval>7200</Freeze-Protect-Override-Interval>
+                <Operation>
+                    PEO_VSP_SET_SPEED
+                    <Action>
+                        <Action-Function>ACT_FNC_VSP_SET_SPEED</Action-Function>
+                        <Action-Data1>24</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_FLT_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_FLT_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_TIME_VALVE_LAST_TURNED
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_SEC_SINCE_VALVES_LAST_TURNED</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Filter>
+            <Heater>
+                <System-Id>3</System-Id>
+                <Shared-Type>BOW_NO_EQUIPMENT_SHARED</Shared-Type>
+                <Enabled>yes</Enabled>
+                <Current-Set-Point>100</Current-Set-Point>
+                <SolarSetPoint>104</SolarSetPoint>
+                <Max-Water-Temp>104</Max-Water-Temp>
+                <Min-Settable-Water-Temp>65</Min-Settable-Water-Temp>
+                <Max-Settable-Water-Temp>104</Max-Settable-Water-Temp>
+                <Cooldown-Enabled>no</Cooldown-Enabled>
+                <Extend-Enabled>no</Extend-Enabled>
+                <Boost-Time-Interval>300</Boost-Time-Interval>
+                <Heater-Become-Valid-Timeout>900</Heater-Become-Valid-Timeout>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_HEATER_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_HEATER_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_HEATER_EQUIPMENT
+                    <Heater-Equipment>
+                        <System-Id>4</System-Id>
+                        <Name>Gas</Name>
+                        <Type>PET_HEATER</Type>
+                        <Heater-Type>HTR_GAS</Heater-Type>
+                        <Enabled>yes</Enabled>
+                        <Priority>HTR_PRIORITY_1</Priority>
+                        <Run-For-Priority>HTR_MAINTAINS_PRIORITY_FOR_AS_LONG_AS_VALID</Run-For-Priority>
+                        <Allow-Low-Speed-Operation>yes</Allow-Low-Speed-Operation>
+                        <Min-Speed-For-Operation>60</Min-Speed-For-Operation>
+                        <Requires-Priming>no</Requires-Priming>
+                        <Min-Priming-Interval>180</Min-Priming-Interval>
+                        <Temp-Difference-Initial>8</Temp-Difference-Initial>
+                        <Temp-Difference-Running>2</Temp-Difference-Running>
+                        <Sensor-System-Id>-1</Sensor-System-Id>
+                        <Shared-Equipment-System-ID>-1</Shared-Equipment-System-ID>
+                        <Operation>
+                            PEO_TURN_ON
+                            <Action>
+                                <Action-Function>ACT_FNC_TURN_ON_LV_RELAY</Action-Function>
+                                <Action-Data1>2</Action-Data1>
+                                <Action-Data2>1</Action-Data2>
+                                <Action-Data3>1</Action-Data3>
+                            </Action>
+                        </Operation>
+                        <Operation>
+                            PEO_TURN_OFF
+                            <Action>
+                                <Action-Function>ACT_FNC_TURN_ON_LV_RELAY</Action-Function>
+                                <Action-Data1>2</Action-Data1>
+                                <Action-Data2>1</Action-Data2>
+                                <Action-Data3>0</Action-Data3>
+                            </Action>
+                        </Operation>
+                    </Heater-Equipment>
+                </Operation>
+            </Heater>
+            <Relay>
+                <System-Id>5</System-Id>
+                <Name>Waterfall</Name>
+                <Type>RLY_VALVE_ACTUATOR</Type>
+                <Function>RLY_WATERFALL</Function>
+                <Freeze-Protect-Enable>no</Freeze-Protect-Enable>
+                <Valve-Cycle-Enable>no</Valve-Cycle-Enable>
+                <Valve-Cycle-Time>1800</Valve-Cycle-Time>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_TIME_VALVE_LAST_TURNED
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_SEC_SINCE_VALVES_LAST_TURNED</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_OPEN_VALVE
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_ACTIVATE_VALVE</Action-Function>
+                        <Action-Data1>12</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>1</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_CLOSE_VALVE
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_ACTIVATE_VALVE</Action-Function>
+                        <Action-Data1>12</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_VALUE
+                    <Action>
+                        <Action-Function>ACT_FNC_GET_VA_RELAY</Action-Function>
+                        <Action-Data1>12</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Relay>
+            <ColorLogic-Light>
+                <System-Id>6</System-Id>
+                <Name>Color Lights</Name>
+                <Type>COLOR_LOGIC_UCL</Type>
+                <Node-Id>0</Node-Id>
+                <Networked>no</Networked>
+                <V2-Active>yes</V2-Active>
+                <Operation>
+                    PEO_TURN_ON
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>6</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>1</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TURN_OFF
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>6</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_VALUE
+                    <Action>
+                        <Action-Function>ACT_FNC_GET_HV_RELAY</Action-Function>
+                        <Action-Data1>6</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_CLL_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_CLL_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_TIME_LIGHT_HAS_BEEN_ON
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_SEC_LIGHTS_HAVE_BEEN_ON</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_V2_TOGGLE
+                    <Action>
+                        <Action-Function>ACT_FNC_V2_TOGGLE_RELAY</Action-Function>
+                        <Action-Data1>6</Action-Data1>
+                        <Action-Data2>1</Action-Data2>
+                        <Action-Data3>1</Action-Data3>
+                    </Action>
+                </Operation>
+            </ColorLogic-Light>
+            <Pump>
+                <System-Id>7</System-Id>
+                <Name>Jet</Name>
+                <Type>PMP_VARIABLE_SPEED_PUMP</Type>
+                <Function>PMP_JETS</Function>
+                <Freeze-Protect-Enable>no</Freeze-Protect-Enable>
+                <Freeze-Protect-Speed>50</Freeze-Protect-Speed>
+                <Valve-Cycle-Enable>no</Valve-Cycle-Enable>
+                <Valve-Cycle-Time>1800</Valve-Cycle-Time>
+                <Priming-Enabled>no</Priming-Enabled>
+                <Priming-Duration>180</Priming-Duration>
+                <Max-Pump-RPM>3450</Max-Pump-RPM>
+                <Min-Pump-RPM>500</Min-Pump-RPM>
+                <Min-Pump-Speed>20</Min-Pump-Speed>
+                <Max-Pump-Speed>100</Max-Pump-Speed>
+                <Vsp-Medium-Pump-Speed>60</Vsp-Medium-Pump-Speed>
+                <Vsp-Custom-Pump-Speed>0</Vsp-Custom-Pump-Speed>
+                <Vsp-High-Pump-Speed>100</Vsp-High-Pump-Speed>
+                <Vsp-Low-Pump-Speed>20</Vsp-Low-Pump-Speed>
+                <Operation>
+                    PEO_VSP_SET_SPEED
+                    <Action>
+                        <Action-Function>ACT_FNC_VSP_SET_SPEED</Action-Function>
+                        <Action-Data1>25</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_PUMP_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_PUMP_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Pump>
+            <Relay>
+                <System-Id>8</System-Id>
+                <Name>UV</Name>
+                <Type>RLY_HIGH_VOLTAGE_RELAY</Type>
+                <Function>RLY_ACCESSORY</Function>
+                <Freeze-Protect-Enable>no</Freeze-Protect-Enable>
+                <Valve-Cycle-Enable>no</Valve-Cycle-Enable>
+                <Valve-Cycle-Time>1800</Valve-Cycle-Time>
+                <External-Interlock>
+                    1
+                    <External-Interlock-Enable>yes</External-Interlock-Enable>
+                    <External-Interlock-Source>ILK_SOURCE_FILTER</External-Interlock-Source>
+                    <External-Interlock-Source-System-Id>2</External-Interlock-Source-System-Id>
+                    <External-Interlock-Compare-Type>ILK_COMPARE_EQUAL_TO</External-Interlock-Compare-Type>
+                    <External-Interlock-ActiveLevel>1</External-Interlock-ActiveLevel>
+                    <External-Interlock-ActionState>1</External-Interlock-ActionState>
+                </External-Interlock>
+                <Operation>
+                    PEO_TURN_ON
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>7</Action-Data1>
+                        <Action-Data2>2</Action-Data2>
+                        <Action-Data3>1</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TURN_OFF
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>7</Action-Data1>
+                        <Action-Data2>2</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_VALUE
+                    <Action>
+                        <Action-Function>ACT_FNC_GET_HV_RELAY</Action-Function>
+                        <Action-Data1>7</Action-Data1>
+                        <Action-Data2>2</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Relay>
+            <Relay>
+                <System-Id>9</System-Id>
+                <Name>Chem Pump</Name>
+                <Type>RLY_HIGH_VOLTAGE_RELAY</Type>
+                <Function>RLY_ACCESSORY</Function>
+                <Freeze-Protect-Enable>no</Freeze-Protect-Enable>
+                <Valve-Cycle-Enable>no</Valve-Cycle-Enable>
+                <Valve-Cycle-Time>1800</Valve-Cycle-Time>
+                <Operation>
+                    PEO_INIT
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_STARTUP</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TEAR_DOWN
+                    <Action>
+                        <Action-Function>ACT_FNC_LV_RELAY_TEARDOWN</Action-Function>
+                        <Action-Data1>0</Action-Data1>
+                        <Action-Data2>0</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TURN_ON
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>8</Action-Data1>
+                        <Action-Data2>4</Action-Data2>
+                        <Action-Data3>1</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_TURN_OFF
+                    <Action>
+                        <Action-Function>ACT_FNC_HW_FILTER_TURN_ON</Action-Function>
+                        <Action-Data1>8</Action-Data1>
+                        <Action-Data2>4</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+                <Operation>
+                    PEO_GET_VALUE
+                    <Action>
+                        <Action-Function>ACT_FNC_GET_HV_RELAY</Action-Function>
+                        <Action-Data1>8</Action-Data1>
+                        <Action-Data2>4</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Relay>
+            <Sensor>
+                <System-Id>11</System-Id>
+                <Name>WaterSensor</Name>
+                <Type>SENSOR_WATER_TEMP</Type>
+                <Units>UNITS_FAHRENHEIT</Units>
+                <Operation>
+                    PEO_GET_VALUE
+                    <Action>
+                        <Action-Function>ACT_FNC_GET_WATER_TEMP</Action-Function>
+                        <Action-Data1>18</Action-Data1>
+                        <Action-Data2>2</Action-Data2>
+                        <Action-Data3>0</Action-Data3>
+                    </Action>
+                </Operation>
+            </Sensor>
+        </Body-of-water>
+    </Backyard>
+    <Schedules>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>23</equipment-id>
+            <schedule-system-id>38</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>1</enabled>
+            <start-minute>55</start-minute>
+            <start-hour>23</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>23</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>1</bow-system-id>
+            <equipment-id>9</equipment-id>
+            <schedule-system-id>72</schedule-system-id>
+            <event>164</event>
+            <data>1</data>
+            <enabled>1</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>7</start-hour>
+            <end-minute>5</end-minute>
+            <end-hour>7</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>153</equipment-id>
+            <schedule-system-id>167</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>0</start-hour>
+            <end-minute>30</end-minute>
+            <end-hour>8</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>143</equipment-id>
+            <schedule-system-id>168</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>16</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>20</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>169</equipment-id>
+            <schedule-system-id>171</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>1</enabled>
+            <start-minute>30</start-minute>
+            <start-hour>6</start-hour>
+            <end-minute>30</end-minute>
+            <end-hour>7</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>145</equipment-id>
+            <schedule-system-id>172</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>16</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>19</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>149</equipment-id>
+            <schedule-system-id>173</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>16</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>19</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>169</equipment-id>
+            <schedule-system-id>174</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>16</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>17</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>147</equipment-id>
+            <schedule-system-id>175</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>0</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>16</start-hour>
+            <end-minute>59</end-minute>
+            <end-hour>19</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+        <sche>
+            <bow-system-id>0</bow-system-id>
+            <equipment-id>143</equipment-id>
+            <schedule-system-id>176</schedule-system-id>
+            <event>317</event>
+            <data>1</data>
+            <enabled>1</enabled>
+            <start-minute>0</start-minute>
+            <start-hour>9</start-hour>
+            <end-minute>30</end-minute>
+            <end-hour>23</end-hour>
+            <days-active>127</days-active>
+            <recurring>1</recurring>
+        </sche>
+    </Schedules>
+    <Favorites>
+        <Favorite>
+            <System-Id>14</System-Id>
+            <Index-Id>3</Index-Id>
+            <EquipmentID-Or-ThemeID>7</EquipmentID-Or-ThemeID>
+            <Sequence>0</Sequence>
+            <Name>Jet</Name>
+            <Data>0</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>15</System-Id>
+            <Index-Id>4</Index-Id>
+            <EquipmentID-Or-ThemeID>2</EquipmentID-Or-ThemeID>
+            <Sequence>1</Sequence>
+            <Data>268435440</Data>
+            <SimpleModeEnabled>0</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>16</System-Id>
+            <Index-Id>5</Index-Id>
+            <EquipmentID-Or-ThemeID>3</EquipmentID-Or-ThemeID>
+            <Sequence>2</Sequence>
+            <Data>0</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>20</System-Id>
+            <Index-Id>6</Index-Id>
+            <EquipmentID-Or-ThemeID>6</EquipmentID-Or-ThemeID>
+            <Sequence>3</Sequence>
+            <Name>Lights Blue</Name>
+            <Data>263169</Data>
+            <SimpleModeEnabled>0</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>24</System-Id>
+            <Index-Id>7</Index-Id>
+            <EquipmentID-Or-ThemeID>23</EquipmentID-Or-ThemeID>
+            <Sequence>4</Sequence>
+            <Name>All Off</Name>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>0</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>26</System-Id>
+            <Index-Id>8</Index-Id>
+            <EquipmentID-Or-ThemeID>6</EquipmentID-Or-ThemeID>
+            <Sequence>5</Sequence>
+            <Data>263172</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>146</System-Id>
+            <Index-Id>2</Index-Id>
+            <EquipmentID-Or-ThemeID>145</EquipmentID-Or-ThemeID>
+            <Sequence>8</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>65</System-Id>
+            <Index-Id>1</Index-Id>
+            <EquipmentID-Or-ThemeID>6</EquipmentID-Or-ThemeID>
+            <Sequence>9</Sequence>
+            <Data>263180</Data>
+            <SimpleModeEnabled>0</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>148</System-Id>
+            <Index-Id>9</Index-Id>
+            <EquipmentID-Or-ThemeID>147</EquipmentID-Or-ThemeID>
+            <Sequence>9</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>150</System-Id>
+            <Index-Id>10</Index-Id>
+            <EquipmentID-Or-ThemeID>149</EquipmentID-Or-ThemeID>
+            <Sequence>10</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>152</System-Id>
+            <Index-Id>11</Index-Id>
+            <EquipmentID-Or-ThemeID>151</EquipmentID-Or-ThemeID>
+            <Sequence>11</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>154</System-Id>
+            <Index-Id>12</Index-Id>
+            <EquipmentID-Or-ThemeID>153</EquipmentID-Or-ThemeID>
+            <Sequence>12</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>144</System-Id>
+            <Index-Id>14</Index-Id>
+            <EquipmentID-Or-ThemeID>143</EquipmentID-Or-ThemeID>
+            <Sequence>13</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>156</System-Id>
+            <Index-Id>13</Index-Id>
+            <EquipmentID-Or-ThemeID>155</EquipmentID-Or-ThemeID>
+            <Sequence>13</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>158</System-Id>
+            <Index-Id>15</Index-Id>
+            <EquipmentID-Or-ThemeID>157</EquipmentID-Or-ThemeID>
+            <Sequence>14</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>162</System-Id>
+            <Index-Id>16</Index-Id>
+            <EquipmentID-Or-ThemeID>161</EquipmentID-Or-ThemeID>
+            <Sequence>15</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>164</System-Id>
+            <Index-Id>17</Index-Id>
+            <EquipmentID-Or-ThemeID>163</EquipmentID-Or-ThemeID>
+            <Sequence>16</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>170</System-Id>
+            <Index-Id>18</Index-Id>
+            <EquipmentID-Or-ThemeID>169</EquipmentID-Or-ThemeID>
+            <Sequence>17</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+        <Favorite>
+            <System-Id>180</System-Id>
+            <Index-Id>19</Index-Id>
+            <EquipmentID-Or-ThemeID>179</EquipmentID-Or-ThemeID>
+            <Sequence>18</Sequence>
+            <Data>268435455</Data>
+            <SimpleModeEnabled>1</SimpleModeEnabled>
+        </Favorite>
+    </Favorites>
+    <Groups>
+        <Group>
+            <System-Id>23</System-Id>
+            <Name>All Off</Name>
+            <Icon-Id>14</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">84</Parameter>
+                    <Parameter name="Data2" dataType="byte">85</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263176</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>143</System-Id>
+            <Name>Heat 100</Name>
+            <Icon-Id>6</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">100</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>145</System-Id>
+            <Name>Heat 90</Name>
+            <Icon-Id>6</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">90</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>147</System-Id>
+            <Name>Heat 80</Name>
+            <Icon-Id>6</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">80</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>149</System-Id>
+            <Name>Heat 70</Name>
+            <Icon-Id>6</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">70</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>151</System-Id>
+            <Name>Winter 90</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">90</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">20</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>153</System-Id>
+            <Name>Winter 80</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">80</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">20</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>155</System-Id>
+            <Name>Winter 70</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">70</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">20</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>157</System-Id>
+            <Name>102 + Jets</Name>
+            <Icon-Id>16</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">102</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">100</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>161</System-Id>
+            <Name>Pump Low</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">30</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">100</Parameter>
+                    <Parameter name="Data2" dataType="byte">255</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263168</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">20</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>163</System-Id>
+            <Name>Pump High</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">80</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">100</Parameter>
+                    <Parameter name="Data2" dataType="byte">255</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263168</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">80</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>169</System-Id>
+            <Name>Pump Med</Name>
+            <Icon-Id>0</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">65</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">100</Parameter>
+                    <Parameter name="Data2" dataType="byte">255</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263168</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">20</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+        <Group>
+            <System-Id>179</System-Id>
+            <Name>100 + Jets</Name>
+            <Icon-Id>16</Icon-Id>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">2</Parameter>
+                    <Parameter name="Data" dataType="int">60</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetHeaterScheduleAltCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Data1" dataType="byte">100</Parameter>
+                    <Parameter name="Data2" dataType="byte">104</Parameter>
+                    <Parameter name="Data3" dataType="byte">0</Parameter>
+                    <Parameter name="Data4" dataType="byte">0</Parameter>
+                    <Parameter name="IsCountDownTimer" dataType="bool">0</Parameter>
+                    <Parameter name="StartTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="StartTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeHours" dataType="int">0</Parameter>
+                    <Parameter name="EndTimeMinutes" dataType="int">0</Parameter>
+                    <Parameter name="DaysActive" dataType="int">0</Parameter>
+                    <Parameter name="Recurring" dataType="bool">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID1" dataType="int">4</Parameter>
+                    <Parameter name="HeaterID2" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID3" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID4" dataType="int">-1</Parameter>
+                    <Parameter name="HeaterID5" dataType="int">-1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterMaintainPriorityCmd</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Priority1MaintainFor" dataType="byte">24</Parameter>
+                    <Parameter name="Priority2MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority3MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority4MaintainFor" dataType="byte">255</Parameter>
+                    <Parameter name="Priority5MaintainFor" dataType="byte">255</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">3</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>SetUITemporaryHeaterEnable</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="HeaterID" dataType="int">4</Parameter>
+                    <Parameter name="Enabled" dataType="int">1</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">5</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">6</Parameter>
+                    <Parameter name="Data" dataType="int">263169</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">7</Parameter>
+                    <Parameter name="Data" dataType="int">100</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">8</Parameter>
+                    <Parameter name="Data" dataType="int">1</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+            <Request>
+                <Name>TurnOnOffForGroup</Name>
+                <Parameters>
+                    <Parameter name="PoolID" dataType="int">1</Parameter>
+                    <Parameter name="EquipmentID" dataType="int">9</Parameter>
+                    <Parameter name="Data" dataType="int">0</Parameter>
+                    <Parameter name="LightState" dataType="int">0</Parameter>
+                </Parameters>
+            </Request>
+        </Group>
+    </Groups>
+    <DMT>
+        <Device>
+            <Device-Name>MP</Device-Name>
+            <Type>MP</Type>
+            <Node-ID>1</Node-ID>
+            <Devices>
+                <Device>
+                    <Device-Name>LVR1</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>2</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>LVR2</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>3</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>LVR3</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>4</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>LVR4</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>5</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR1</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>6</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR2</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>7</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR3</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>8</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR4</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>9</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR5</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>10</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>HVR6</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>11</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>ACR1</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>12</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>ACR2</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>13</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>ACR3</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>14</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>ACR4</Device-Name>
+                    <Type>RELAY</Type>
+                    <Node-ID>15</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS1</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>16</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS2</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>17</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS3</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>18</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS4</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>19</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS5</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>20</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS6</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>21</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>SNS7</Device-Name>
+                    <Type>SENSOR</Type>
+                    <Node-ID>22</Node-ID>
+                </Device>
+                <Device>
+                    <Device-Name>CHLR1</Device-Name>
+                    <Type>CHLORINATOR</Type>
+                    <Node-ID>23</Node-ID>
+                </Device>
+            </Devices>
+        </Device>
+        <Device>
+            <Device-Name>VSP</Device-Name>
+            <Type>EPNS</Type>
+            <Node-ID>24</Node-ID>
+            <Devices />
+        </Device>
+        <Device>
+            <Device-Name>VSP</Device-Name>
+            <Type>EPNS</Type>
+            <Node-ID>25</Node-ID>
+            <Devices />
+        </Device>
+        <Device>
+            <Device-Name>Spa Remote</Device-Name>
+            <Type>WSRT</Type>
+            <Node-ID>49</Node-ID>
+            <Devices />
+        </Device>
+    </DMT>
+    <CHECKSUM>8156223</CHECKSUM>
+</MSPConfig>

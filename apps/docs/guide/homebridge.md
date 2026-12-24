@@ -88,12 +88,24 @@ is slow.
 
 ### Auxiliary pump
 
-**Accessory:** Switch
+**Accessories:** Fan, Switch
 
-- **On:** runs at the pump's last speed, or at 100 percent if it has none.
 - **Off:** stops the pump.
 - **Shows on:** while the pump reports a speed.
-- No speed control.
+
+#### Fan
+
+Speed changes on an auxiliary pump are not verified on hardware. A single-speed
+pump offers only the Switch.
+
+- **On:** resumes the pump's last speed. If it has none, the pump starts at the
+  same speed as the filter pump Fan.
+- **Speed slider:** snaps to Low, Medium, and High, or moves freely across the
+  pump's range, as on the filter pump Fan.
+
+#### Switch
+
+- **On:** runs at the pump's last speed, or at 100 percent if it has none.
 
 ---
 
@@ -361,7 +373,7 @@ loading an accessory. See [Invalid accessories](#invalid-accessories).
   </tr>
   <tr>
     <td style="vertical-align: top"><code>type</code></td>
-    <td>Which accessory this entry is: <code>filterFan</code>, <code>filterSwitch</code>, <code>pumpSwitch</code>, <code>heaterThermostat</code>, <code>heaterSwitch</code>, <code>chlorinatorFan</code>, <code>chlorinatorSwitch</code>, <code>spilloverFan</code>, <code>spilloverSwitch</code>, <code>light</code>, <code>lightSwitch</code>, <code>lightDimmer</code>, <code>relaySwitch</code>, <code>themeSwitch</code>, <code>waterTemp</code>, or <code>airTemp</code>.</td>
+    <td>Which accessory this entry is: <code>filterFan</code>, <code>filterSwitch</code>, <code>pumpFan</code>, <code>pumpSwitch</code>, <code>heaterThermostat</code>, <code>heaterSwitch</code>, <code>chlorinatorFan</code>, <code>chlorinatorSwitch</code>, <code>spilloverFan</code>, <code>spilloverSwitch</code>, <code>light</code>, <code>lightSwitch</code>, <code>lightDimmer</code>, <code>relaySwitch</code>, <code>themeSwitch</code>, <code>waterTemp</code>, or <code>airTemp</code>.</td>
   </tr>
   <tr>
     <td style="vertical-align: top"><code>equipment</code></td>
@@ -373,7 +385,7 @@ loading an accessory. See [Invalid accessories](#invalid-accessories).
   </tr>
   <tr>
     <td style="vertical-align: top"><code>fanSpeed</code></td>
-    <td>On a filter or spillover accessory shown as a fan, <code>presets</code> snaps the slider to Low, Medium, and High. This is the default. <code>percent</code> lets the slider move to any percentage within the pump's range. Only a variable-speed pump takes it.</td>
+    <td>On a filter pump, auxiliary pump, or spillover accessory shown as a fan, <code>presets</code> snaps the slider to Low, Medium, and High. This is the default. <code>percent</code> lets the slider move to any percentage within the pump's range. Only a variable-speed pump takes it.</td>
   </tr>
   <tr>
     <td style="vertical-align: top"><code>onSpeed</code></td>

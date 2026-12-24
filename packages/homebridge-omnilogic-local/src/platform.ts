@@ -28,6 +28,7 @@ import {
 import {
   attachFilter,
   attachPump,
+  attachPumpFan,
   attachSpilloverFan,
   attachSpilloverSwitch,
 } from "@/accessories/pump";
@@ -254,7 +255,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
       this.#log.info(
         `${entry.name}: ${cached === undefined ? "added" : "restored from cache"}`,
       );
-      this.#describe(accessory);
+      this.#setAccessoryInformation(accessory);
       wired.push({
         accessory,
         entry,
@@ -302,7 +303,7 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
   }
 
   // the accessory's settings sheet in the Home app
-  #describe(accessory: PlatformAccessory): void {
+  #setAccessoryInformation(accessory: PlatformAccessory): void {
     const { Service, Characteristic } = this.#api.hap;
     accessory
       .getService(Service.AccessoryInformation)
@@ -408,6 +409,11 @@ export class OmniLogicPlatform implements DynamicPlatformPlugin {
           speedMode: "switch",
           onSpeed: stringOf(entry.onSpeed),
           onPercent: numberOf(entry.onPercent),
+        });
+      case "pumpFan":
+        return attachPumpFan(att, {
+          pumpId: id,
+          speedMode: entry.fanSpeed === "percent" ? "percent" : "presets",
         });
       case "pumpSwitch":
         return attachPump(att, { pumpId: id });

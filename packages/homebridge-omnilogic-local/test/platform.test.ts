@@ -17,8 +17,8 @@ import {
 import { OmniLogicPlatform } from "@/platform";
 
 import { fakeApi } from "./api";
-import { configXml } from "./fixtures";
-import { read, recordingLog, silentLog } from "./hap";
+import { configXml, jetPumpConfigXml } from "./fixtures";
+import { read, recordingLog, set, silentLog } from "./hap";
 import { testSession } from "./session";
 import { telemetryFixture } from "./telemetry";
 
@@ -568,6 +568,34 @@ describe("OmniLogicPlatform", () => {
     expect(saved()).toEqual({});
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(t.sent).toEqual([]);
+    await api.shutdown();
+  });
+
+  it("moves an auxiliary pump's slider to any percent when the entry asks for it", async () => {
+    const api = fakeApi();
+    const t = testSession({ config: jetPumpConfigXml });
+    new OmniLogicPlatform(
+      silentLog,
+      only({
+        id: "jet1",
+        type: "pumpFan",
+        equipment: 7,
+        name: "Pool Jet",
+        fanSpeed: "percent",
+      }),
+      api.api,
+      () => t.session,
+    );
+    await api.launch();
+    await set(
+      api.registered[0]!.getService(Service.Fan)!,
+      Characteristic.RotationSpeed,
+      45,
+    );
+    expect(t.sent.at(-1)).toMatchObject({
+      name: "SetUIEquipmentCmd",
+      params: { equipmentId: 7, isOn: 45 },
+    });
     await api.shutdown();
   });
 

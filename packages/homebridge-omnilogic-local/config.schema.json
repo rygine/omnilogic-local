@@ -53,6 +53,7 @@
                     "enum": [
                       "filterFan",
                       "filterSwitch",
+                      "pumpFan",
                       "pumpSwitch",
                       "heaterThermostat",
                       "heaterSwitch",

@@ -1,6 +1,11 @@
 import { discover } from "@/discovery";
 
-import { configXml, extraConfigXml, omniDirectConfigXml } from "./fixtures";
+import {
+  configXml,
+  extraConfigXml,
+  jetPumpConfigXml,
+  omniDirectConfigXml,
+} from "./fixtures";
 import { testSession } from "./session";
 import { telemetryFixture } from "./telemetry";
 
@@ -158,6 +163,27 @@ describe("discover", () => {
       presets: { low: 58, medium: 80, high: 100 },
     });
     expect(one("filter", "Pool")?.lastSpeed).toBeUndefined();
+  });
+
+  it("carries an auxiliary pump's range, presets, and last speed", async () => {
+    const config = await testSession({
+      config: jetPumpConfigXml,
+    }).omni.fetchConfig();
+    const telemetry = telemetryFixture();
+    telemetry.pumps[0]!.systemId = 7;
+    telemetry.pumps[0]!.lastSpeed = 60;
+    expect(discover(config, telemetry).find((e) => e.kind === "pump")).toEqual({
+      id: 7,
+      kind: "pump",
+      body: "Pool",
+      bodyId: 1,
+      defaultName: "Pool Jet",
+      speedType: "variable",
+      minSpeed: 20,
+      maxSpeed: 100,
+      presets: { low: 20, medium: 60, high: 100 },
+      lastSpeed: 60,
+    });
   });
 
   it("carries each entry's body id, even when two bodies share a name", async () => {

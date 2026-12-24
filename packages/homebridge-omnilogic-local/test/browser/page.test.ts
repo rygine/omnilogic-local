@@ -1,4 +1,4 @@
-import { fitting } from "@/catalog";
+import { fittingTypes } from "@/catalog";
 import { accessoryOf, fitProblem } from "@/config";
 import type { Exposable } from "@/discovery";
 import { mount } from "@/ui/page";
@@ -505,7 +505,7 @@ describe("the settings page", () => {
     await tick();
     let n = 0;
     for (const eq of all) {
-      for (const type of fitting(eq)) {
+      for (const type of fittingTypes(eq)) {
         for (const timer of [false, true]) {
           click("#add");
           change("#f-equipment", `${eq.kind}:${eq.id}`);

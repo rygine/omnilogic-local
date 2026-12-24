@@ -1,10 +1,10 @@
 import {
   defer,
   deviceOf,
-  failed,
+  fail,
   guard,
   label,
-  sent,
+  logSent,
   type Attach,
   type Handle,
 } from "@/accessories/attach";
@@ -45,7 +45,7 @@ export const attachChlorinator = (
         await c.setEnabled(turningOn);
       });
       on.updateValue(turningOn);
-      sent(
+      logSent(
         a,
         turningOn
           ? `on${onPercent === undefined ? "" : ` at ${onPercent}%`}`
@@ -60,9 +60,9 @@ export const attachChlorinator = (
         .write(() =>
           deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
         )
-        .catch((e: unknown) => failed(a, e, "output"));
+        .catch((e: unknown) => fail(a, e, "output"));
       defer(output, percent);
-      sent(a, `output ${percent}%`);
+      logSent(a, `output ${percent}%`);
     }),
   );
 

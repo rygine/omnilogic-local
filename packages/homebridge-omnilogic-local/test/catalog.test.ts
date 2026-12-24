@@ -1,4 +1,4 @@
-import { CATALOG, fitting, nameFor } from "@/catalog";
+import { CATALOG, fittingTypes, nameFor } from "@/catalog";
 import type { Exposable } from "@/discovery";
 
 const filter: Exposable = {
@@ -40,11 +40,11 @@ const heater: Exposable = {
 };
 
 describe("catalog", () => {
-  it("lists sixteen types, each fitting one discovered kind", () => {
-    expect(Object.keys(CATALOG).length).toBe(16);
-    expect(fitting(filter)).toEqual(["filterFan", "filterSwitch"]);
-    expect(fitting(light)).toEqual(["light", "lightSwitch"]);
-    expect(fitting({ ...light, omniDirect: true })).toEqual([
+  it("lists seventeen types, each fitting one discovered kind", () => {
+    expect(Object.keys(CATALOG).length).toBe(17);
+    expect(fittingTypes(filter)).toEqual(["filterFan", "filterSwitch"]);
+    expect(fittingTypes(light)).toEqual(["light", "lightSwitch"]);
+    expect(fittingTypes({ ...light, omniDirect: true })).toEqual([
       "light",
       "lightSwitch",
       "lightDimmer",
@@ -66,7 +66,15 @@ describe("catalog", () => {
     ).toBe(
       "voodoo lounge, 2x speed, brightness slider · turns off after 1 hour",
     );
-    expect(fitting(water)).toEqual(["waterTemp"]);
+    expect(fittingTypes(water)).toEqual(["waterTemp"]);
+  });
+
+  it("offers an auxiliary pump a fan unless it runs at one speed", () => {
+    const pump: Exposable = { ...filter, id: 7, kind: "pump" };
+    expect(fittingTypes(pump)).toEqual(["pumpFan", "pumpSwitch"]);
+    expect(fittingTypes({ ...pump, speedType: "single" })).toEqual([
+      "pumpSwitch",
+    ]);
   });
 
   it("names an accessory after its equipment and its choice", () => {
@@ -129,7 +137,7 @@ describe("catalog", () => {
       speedType: "dual",
       presets: { low: 50, high: 100 },
     };
-    expect(fitting(dual)).toEqual(["filterFan", "filterSwitch"]);
+    expect(fittingTypes(dual)).toEqual(["filterFan", "filterSwitch"]);
     expect(CATALOG.filterFan.note!(dual, {})).toBe(
       "This pump runs at two speeds, so the slider snaps to Low 50% and High 100%.",
     );
@@ -148,7 +156,7 @@ describe("catalog", () => {
       speedType: "single",
       presets: undefined,
     };
-    expect(fitting(single)).toEqual(["filterSwitch"]);
+    expect(fittingTypes(single)).toEqual(["filterSwitch"]);
     expect(fields(single)).toEqual([]);
     expect(CATALOG.filterSwitch.summary(single, {})).toBe(
       "turns on at its maximum speed, 100%",
