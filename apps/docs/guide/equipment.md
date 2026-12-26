@@ -112,8 +112,6 @@ omni.backyard.spa?.pumps[1]?.isRunning;
 await omni.backyard.spa?.pumps[1]?.setSpeed(75);
 ```
 
-`setSpeed` on a pump other than the filter pump is not verified on hardware.
-
 Every pump also has `status`, `lastSpeed`, `whyOn`, `onCountdown`, `minSpeed`,
 `maxSpeed`, `presets`, and `speedType`, shown on the filter pump below. The
 filter pump and other pumps use different codes for `status` and `whyOn`. The
