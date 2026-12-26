@@ -3,6 +3,7 @@ import {
   timerParams,
   type Pump,
 } from "@rygine/omnilogic-local-sdk";
+import type { Characteristic } from "homebridge";
 
 import {
   coalesce,
@@ -26,16 +27,47 @@ import {
   type Range,
 } from "@/helpers";
 
-// a slider's percent, snapped to a preset or kept in range
+// a slider's percent, snapped to a preset or kept in range, 0 for off
 const fitSpeed = (
   mode: "presets" | "percent" | "switch",
   percent: number,
   presets: Presets | undefined,
   range: Range,
 ): number =>
-  mode === "presets" && presets !== undefined
-    ? snapToPreset(percent, presets)
-    : clampToRange(percent, range);
+  percent === 0
+    ? 0
+    : mode === "presets" && presets !== undefined
+      ? snapToPreset(percent, presets)
+      : clampToRange(percent, range);
+
+// the Home app's tile slider cannot reach the maximum when the minimum is above 0
+const setSliderRange = (speed: Characteristic, range: Range): void => {
+  speed.setProps({ minValue: 0, maxValue: range.max, minStep: 1 });
+};
+
+// a stopped pump keeps the speed shown, or shows its next start's speed in place of 0
+const showSpeed = (
+  speed: Characteristic,
+  current: number,
+  startAt: number,
+  range: Range,
+): void => {
+  speed.updateValue(
+    clampToRange(current || Number(speed.value) || startAt, range),
+  );
+};
+
+// one command for a fan's power and slider
+const fanQueue = (
+  send: (percent: number) => Promise<void>,
+  start: () => Promise<void>,
+) =>
+  coalesce(({ on, percent }) => {
+    if (on === false || (percent === 0 && on !== true)) {
+      return send(0);
+    }
+    return percent ? send(percent) : start();
+  });
 
 const lastOrDefaultSpeed = (
   pump: Pump,
@@ -61,7 +93,9 @@ export const attachFilter = (
     opts.speedMode === "switch"
       ? undefined
       : a.service.getCharacteristic(Characteristic.RotationSpeed);
-  speed?.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
+  if (speed !== undefined) {
+    setSliderRange(speed, range);
+  }
 
   const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
@@ -123,13 +157,7 @@ export const attachFilter = (
     );
   };
 
-  const queue = coalesce((p) =>
-    p.on === false
-      ? send(0)
-      : p.percent !== undefined
-        ? send(p.percent)
-        : start(),
-  );
+  const queue = fanQueue(send, start);
 
   on.onSet(guard(a, (value) => queue({ on: value === true })));
   speed?.onSet(
@@ -140,8 +168,13 @@ export const attachFilter = (
     update: () => {
       const filter = deviceOf(a, opts.bodyId, "filter");
       on.updateValue(pumpStart.isOn(filter.isRunning || filter.isPriming));
-      if (speed !== undefined && filter.isRunning) {
-        speed.updateValue(clampToRange(filter.speed, range));
+      if (speed !== undefined) {
+        showSpeed(
+          speed,
+          filter.isRunning ? filter.speed : 0,
+          lastOrDefaultSpeed(filter, defaultSpeed, targetSpeed),
+          range,
+        );
       }
     },
   };
@@ -171,7 +204,7 @@ export const attachPumpFan = (
   const { range, presets, defaultSpeed } = speedSettings(pump());
   const on = a.service.getCharacteristic(Characteristic.On);
   const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
-  speed.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
+  setSliderRange(speed, range);
 
   const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
@@ -194,25 +227,17 @@ export const attachPumpFan = (
     logSent(a, percent > 0 ? `on at ${percent}%` : "off");
   };
 
+  const startAt = () => lastOrDefaultSpeed(pump(), defaultSpeed, targetSpeed);
+
   const start = async () => {
     const { isRunning, speed: current } = pump();
     if (isRunning && !a.session.stopping(opts.pumpId)) {
       return;
     }
-    await send(
-      isRunning
-        ? targetSpeed(current)
-        : lastOrDefaultSpeed(pump(), defaultSpeed, targetSpeed),
-    );
+    await send(isRunning ? targetSpeed(current) : startAt());
   };
 
-  const queue = coalesce((p) =>
-    p.on === false
-      ? send(0)
-      : p.percent !== undefined
-        ? send(p.percent)
-        : start(),
-  );
+  const queue = fanQueue(send, start);
   on.onSet(guard(a, (value) => queue({ on: value === true })));
   speed.onSet(
     guard(a, (value) => queue({ percent: targetSpeed(Number(value)) })),
@@ -220,10 +245,9 @@ export const attachPumpFan = (
 
   return {
     update: () => {
-      on.updateValue(pump().isRunning);
-      if (pump().isRunning) {
-        speed.updateValue(clampToRange(pump().speed, range));
-      }
+      const { isRunning, speed: current } = pump();
+      on.updateValue(isRunning);
+      showSpeed(speed, isRunning ? current : 0, startAt(), range);
     },
   };
 };
@@ -280,7 +304,7 @@ export const attachSpilloverFan = (
   const pump = spillover(a, opts.bodyId);
   const on = a.service.getCharacteristic(Characteristic.On);
   const speed = a.service.getCharacteristic(Characteristic.RotationSpeed);
-  speed.setProps({ minValue: range.min, maxValue: range.max, minStep: 1 });
+  setSliderRange(speed, range);
 
   const targetSpeed = (percent: number) =>
     fitSpeed(opts.speedMode, percent, presets, range);
@@ -297,18 +321,15 @@ export const attachSpilloverFan = (
     );
   };
 
-  const queue = coalesce((p) =>
-    send(
-      p.on === false
-        ? 0
-        : (p.percent ??
-            (spilloverSpeed(a, opts.bodyId) ||
-              lastOrDefaultSpeed(
-                deviceOf(a, opts.bodyId, "filter"),
-                defaultSpeed,
-                targetSpeed,
-              ))),
-    ),
+  const startAt = () =>
+    lastOrDefaultSpeed(
+      deviceOf(a, opts.bodyId, "filter"),
+      defaultSpeed,
+      targetSpeed,
+    );
+
+  const queue = fanQueue(send, () =>
+    send(spilloverSpeed(a, opts.bodyId) || startAt()),
   );
   on.onSet(guard(a, (value) => queue({ on: value === true })));
   speed.onSet(
@@ -319,9 +340,7 @@ export const attachSpilloverFan = (
     update: () => {
       const current = spilloverSpeed(a, opts.bodyId);
       on.updateValue(pump.isOn(current));
-      if (current > 0) {
-        speed.updateValue(clampToRange(current, range));
-      }
+      showSpeed(speed, current, startAt(), range);
     },
   };
 };

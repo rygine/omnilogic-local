@@ -76,7 +76,7 @@ is slow.
   presets in the controller's configuration, or moves freely across the pump's
   minimum and maximum speed. With Low, Medium, High, the last speed snaps to the
   nearest of the three. On a dual-speed pump, the slider snaps to Low (50%) and
-  High (100%).
+  High (100%). At 0, the slider turns the pump off.
 
 #### Switch
 
@@ -95,8 +95,7 @@ is slow.
 
 #### Fan
 
-Speed changes on an auxiliary pump are not verified on hardware. A single-speed
-pump offers only the Switch.
+A single-speed pump offers only the Switch.
 
 - **On:** resumes the pump's last speed. If it has none, the pump starts at the
   same speed as the filter pump Fan.

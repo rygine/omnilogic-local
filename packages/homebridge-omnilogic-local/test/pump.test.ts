@@ -49,12 +49,12 @@ describe("filter fan", () => {
     expect(lines.at(-1)).toBe("Pool Filter Pump: off");
   });
 
-  it("reads the pump's state and speed, with the slider bounded by the pump's range", async () => {
+  it("reads the pump's state and speed, with the slider running from 0 to its maximum", async () => {
     const { service } = await filterFan();
     expect(read(service, Characteristic.On)).toBe(true);
     expect(read(service, Characteristic.RotationSpeed)).toBe(58);
     const props = service.getCharacteristic(Characteristic.RotationSpeed).props;
-    expect(props.minValue).toBe(58);
+    expect(props.minValue).toBe(0);
     expect(props.maxValue).toBe(100);
   });
 
@@ -174,6 +174,13 @@ describe("filter fan", () => {
     expect(sent.at(-1)?.params.isOn).toBe(58);
     await set(service, Characteristic.RotationSpeed, 73);
     expect(sent.at(-1)?.params.isOn).toBe(73);
+  });
+
+  it("the slider at 0 stops the pump", async () => {
+    const { service, sent } = await filterFan();
+    await set(service, Characteristic.RotationSpeed, 0);
+    expect(sent.at(-1)?.params).toMatchObject({ equipmentId: 3, isOn: 0 });
+    expect(read(service, Characteristic.On)).toBe(false);
   });
 
   it("off sends the pump's off; on resumes the last speed", async () => {
@@ -456,10 +463,10 @@ describe("aux pump fan", () => {
     return { ...t, service, report };
   };
 
-  it("follows the pump, with the slider bounded by the pump's range", async () => {
+  it("follows the pump, with the slider running from 0 to its maximum", async () => {
     const { service, report } = await pumpFan();
     const { props } = service.getCharacteristic(Characteristic.RotationSpeed);
-    expect([props.minValue, props.maxValue]).toEqual([20, 100]);
+    expect([props.minValue, props.maxValue]).toEqual([0, 100]);
     await report(60, 60);
     expect(read(service, Characteristic.On)).toBe(true);
     expect(read(service, Characteristic.RotationSpeed)).toBe(60);
@@ -477,6 +484,32 @@ describe("aux pump fan", () => {
     });
     expect(read(service, Characteristic.On)).toBe(true);
     expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+  });
+
+  it("the slider at 0 stops the pump, and below the minimum runs it at the minimum", async () => {
+    const { service, sent } = await pumpFan("percent");
+    await set(service, Characteristic.RotationSpeed, 5);
+    expect(sent.at(-1)?.params.isOn).toBe(20);
+    await set(service, Characteristic.RotationSpeed, 0);
+    expect(sent.at(-1)?.params.isOn).toBe(0);
+    expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("shows the speed it would start at once the slider has stopped it", async () => {
+    const { service, report } = await pumpFan("percent");
+    await set(service, Characteristic.RotationSpeed, 0);
+    await report(0, 75);
+    expect(read(service, Characteristic.RotationSpeed)).toBe(75);
+  });
+
+  it("turned on with the slider still at 0 starts at the last speed", async () => {
+    const { service, sent, report } = await pumpFan("percent");
+    await report(0, 75);
+    await Promise.all([
+      set(service, Characteristic.On, true),
+      set(service, Characteristic.RotationSpeed, 0),
+    ]);
+    expect(sent.at(-1)?.params.isOn).toBe(75);
   });
 
   it("turned on while it runs sends nothing, even between presets", async () => {
@@ -562,6 +595,19 @@ describe("spillover", () => {
     await set(service, Characteristic.On, false);
     expect(t.sent.at(-1)?.params).toMatchObject({ data: 0 });
     expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("as a fan runs its slider from 0, which stops spillover", async () => {
+    const t = await readySession();
+    const service = new Service.Fan("Pool Spillover");
+    attachSpilloverFan(attachment(service, t.session), {
+      bodyId: 1,
+      speedMode: "percent",
+    });
+    const speed = service.getCharacteristic(Characteristic.RotationSpeed);
+    expect(speed.props.minValue).toBe(0);
+    await set(service, Characteristic.RotationSpeed, 0);
+    expect(t.sent.at(-1)?.params).toMatchObject({ data: 0 });
   });
 
   it("as a fan snaps the slider to a preset in presets mode", async () => {
