@@ -54,6 +54,8 @@ After every command, the plugin refreshes from the controller over the next
 minute. A tile then shows what the controller did, even when a valve or a light
 is slow.
 
+A slider sends one command, with the value it ends at, after it stops moving.
+
 ### Filter pump
 
 **Accessories:** Fan, Switch
@@ -152,7 +154,7 @@ A single-speed pump offers only the Switch.
 #### Fan
 
 - **On:** enables the chlorinator.
-- **Slider:** sets the output percentage, 1 to 100, immediately.
+- **Slider:** sets the output percentage, 1 to 100.
 
 #### Switch
 

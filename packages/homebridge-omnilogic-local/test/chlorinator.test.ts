@@ -2,7 +2,7 @@ import { Characteristic, Service } from "@homebridge/hap-nodejs";
 
 import { attachChlorinator } from "@/accessories/chlorinator";
 
-import { attachment, read, recordingLog, set } from "./hap";
+import { attachment, drag, read, recordingLog, set } from "./hap";
 import { readySession } from "./session";
 
 const chlorinator = async (asSwitch = false, onPercent?: number) => {
@@ -19,6 +19,8 @@ const chlorinator = async (asSwitch = false, onPercent?: number) => {
   handle.update();
   return { ...t, service, handle, lines };
 };
+
+afterEach(() => vi.useRealTimers());
 
 describe("chlorinator fan", () => {
   it("reads enabled as on and the output percent as the speed", async () => {
@@ -52,6 +54,13 @@ describe("chlorinator fan", () => {
       "Pool Chlorinator: off",
     ]);
   });
+});
+
+it("the chlorinator slider sends only the output it ends at", async () => {
+  const { service, sent } = await chlorinator();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await drag(service, Characteristic.RotationSpeed, [30, 40, 50]);
+  expect(sent.map((s) => s.params.data)).toEqual([50]);
 });
 
 describe("chlorinator switch", () => {

@@ -11,7 +11,7 @@ import {
 } from "@/accessories/light";
 
 import { omniDirectConfigXml } from "./fixtures";
-import { attachment, read, recordingLog, set } from "./hap";
+import { attachment, drag, read, recordingLog, set } from "./hap";
 import { readySession, testSession } from "./session";
 
 const light = async (
@@ -372,6 +372,13 @@ describe("one-color light", () => {
     });
     expect(read(service, Characteristic.Brightness)).toBe(60);
     expect(read(service, Characteristic.On)).toBe(true);
+  });
+
+  it("a drag sends only the brightness it ends at", async () => {
+    const { service, sent } = await dimmer();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await drag(service, Characteristic.Brightness, [80, 40, 60]);
+    expect(sent.map((s) => s.params.field1a)).toEqual([codeOf(60)]);
   });
 
   it("off sends the light's off", async () => {

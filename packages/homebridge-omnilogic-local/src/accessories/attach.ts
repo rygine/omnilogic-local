@@ -206,34 +206,59 @@ export const tempToShow = (
 ): number | undefined =>
   liveTemp ?? (pumpOffTempReading === "zero" ? 0 : lastTemp);
 
-// the on state and level from one HomeKit write
+// the on state and level HomeKit asks for
 export type OnAndLevel = { on?: boolean; percent?: number };
 
-// sends the values from one HomeKit write as one command
+// how long a slider rests before its value is sent
+const SLIDER_REST_MS = 1000;
+
+// sends one slider drag as one command, a tap to off at once
 export const coalesce = (
   apply: (part: OnAndLevel) => Promise<void>,
+  onWaitMs = SLIDER_REST_MS,
 ): ((part: OnAndLevel) => Promise<void>) => {
-  let pendingPart: OnAndLevel | null = null;
+  // the values HomeKit sets together
+  let write: OnAndLevel | null = null;
+  let pendingPart: OnAndLevel = {};
   let waitingCallers: { resolve: () => void; reject: (e: unknown) => void }[] =
     [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const flush = () => {
+    const p = pendingPart;
+    pendingPart = {};
+    const settlingCallers = waitingCallers;
+    waitingCallers = [];
+    apply(p).then(
+      () => settlingCallers.forEach((w) => w.resolve()),
+      (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
+    );
+  };
+
   return (part) =>
     new Promise((resolve, reject) => {
-      const first = pendingPart === null;
-      pendingPart = { ...pendingPart, ...part };
-      waitingCallers.push({ resolve, reject });
-      if (!first) {
-        return;
-      }
-      setImmediate(() => {
-        const p = pendingPart ?? {};
-        pendingPart = null;
-        const settlingCallers = waitingCallers;
+      if (write === null) {
+        setImmediate(() => {
+          write = null;
+        });
+        // a newer write replaces the ones still waiting
+        waitingCallers.forEach((w) => w.resolve());
         waitingCallers = [];
-        apply(p).then(
-          () => settlingCallers.forEach((w) => w.resolve()),
-          (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
-        );
-      });
+      }
+      write = { ...write, ...part };
+      // a new level outranks an earlier on or off
+      pendingPart =
+        write.percent === undefined ? { ...pendingPart, ...write } : write;
+      waitingCallers.push({ resolve, reject });
+      clearTimeout(timer);
+      timer = setTimeout(
+        flush,
+        write.percent !== undefined
+          ? SLIDER_REST_MS
+          : write.on === false
+            ? 0
+            : onWaitMs,
+      );
     });
 };
 

@@ -1,4 +1,5 @@
 import {
+  coalesce,
   defer,
   deviceOf,
   fail,
@@ -53,18 +54,18 @@ export const attachChlorinator = (
       );
     }),
   );
-  output?.onSet(
-    guard(a, async (value) => {
-      const percent = Number(value);
-      await a.session
-        .write(() =>
-          deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
-        )
-        .catch((e: unknown) => fail(a, e, "output"));
+  const queueOutput = coalesce(async ({ percent = OUTPUT.min }) => {
+    await a.session
+      .write(() =>
+        deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
+      )
+      .catch((e: unknown) => fail(a, e, "output"));
+    if (output !== undefined) {
       defer(output, percent);
-      logSent(a, `output ${percent}%`);
-    }),
-  );
+    }
+    logSent(a, `output ${percent}%`);
+  });
+  output?.onSet(guard(a, (value) => queueOutput({ percent: Number(value) })));
 
   return {
     update: () => {

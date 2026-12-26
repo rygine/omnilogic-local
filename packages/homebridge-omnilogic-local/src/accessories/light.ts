@@ -300,7 +300,8 @@ export const attachLightDimmer = (
       `${showName()} at ${level}%${wasOff ? forMinutes(opts.offAfter) : ""}`,
     );
   };
-  const queue = coalesce(apply);
+  // a tap turns the light on at once
+  const queue = coalesce(apply, 0);
   on.onSet(guard(a, (value) => queue({ on: value === true })));
   brightness.onSet(
     guard(a, (value) =>

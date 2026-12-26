@@ -50,14 +50,49 @@ export const recordingLog = () => {
 
 type Kind = hapNodeJs.WithUUID<new () => hapNodeJs.Characteristic>;
 
-// a HomeKit set, then one tick for a deferred update to land
+// how long a slider rests before its value is sent
+const SETTLED_MS = 1000;
+
+// a HomeKit set, its slider settled, then one tick for a deferred update to land
 export const set = async (
   service: hapNodeJs.Service,
   characteristic: Kind,
   value: hapNodeJs.CharacteristicValue,
 ) => {
-  await service.getCharacteristic(characteristic).handleSetRequest(value);
+  const real = !vi.isFakeTimers();
+  if (real) {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  }
+  try {
+    const sent = service
+      .getCharacteristic(characteristic)
+      .handleSetRequest(value);
+    // handled below, once the wait has passed
+    sent.catch(() => {});
+    await vi.advanceTimersByTimeAsync(SETTLED_MS);
+    await sent;
+  } finally {
+    if (real) {
+      vi.useRealTimers();
+    }
+  }
   await new Promise((r) => setImmediate(r));
+};
+
+// a set every 400 ms, as from a slider being dragged, under fake timers
+export const drag = async (
+  service: hapNodeJs.Service,
+  characteristic: Kind,
+  values: number[],
+) => {
+  const slider = service.getCharacteristic(characteristic);
+  const sets: Promise<unknown>[] = [];
+  for (const value of values) {
+    sets.push(slider.handleSetRequest(value));
+    await vi.advanceTimersByTimeAsync(400);
+  }
+  await vi.advanceTimersByTimeAsync(SETTLED_MS);
+  await Promise.all(sets);
 };
 
 export const read = (service: hapNodeJs.Service, characteristic: Kind) =>

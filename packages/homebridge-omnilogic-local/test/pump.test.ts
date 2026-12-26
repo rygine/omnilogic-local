@@ -9,7 +9,7 @@ import {
 } from "@/accessories/pump";
 
 import { configXml, extraConfigXml, jetPumpConfigXml } from "./fixtures";
-import { attachment, read, recordingLog, set } from "./hap";
+import { attachment, drag, read, recordingLog, set } from "./hap";
 import { readySession, testSession } from "./session";
 
 const filterFan = async (
@@ -538,6 +538,89 @@ describe("aux pump fan", () => {
       set(service, Characteristic.RotationSpeed, 45),
     ]);
     expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([45]);
+  });
+
+  it("a short drag sends only the speed it ends at", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent } = await pumpFan("percent");
+    const before = sent.length;
+    await drag(service, Characteristic.RotationSpeed, [41, 57, 80]);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
+  });
+
+  it("a long drag sends only the speed it ends at", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent } = await pumpFan("percent");
+    const before = sent.length;
+    await drag(
+      service,
+      Characteristic.RotationSpeed,
+      [60, 41, 46, 57, 65, 70, 69, 78, 80],
+    );
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
+  });
+
+  it("a slider moved up after it turned the pump off runs the pump", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent, report } = await pumpFan("percent");
+    await report(60, 60);
+    const before = sent.length;
+    const off = [
+      service.getCharacteristic(Characteristic.On).handleSetRequest(false),
+      service
+        .getCharacteristic(Characteristic.RotationSpeed)
+        .handleSetRequest(0),
+    ];
+    await vi.advanceTimersByTimeAsync(400);
+    await drag(service, Characteristic.RotationSpeed, [80]);
+    await Promise.all(off);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
+  });
+
+  it("a slider moved to 0 after it turned the pump on stops the pump", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent } = await pumpFan("percent");
+    const before = sent.length;
+    const on = [
+      service.getCharacteristic(Characteristic.On).handleSetRequest(true),
+      service
+        .getCharacteristic(Characteristic.RotationSpeed)
+        .handleSetRequest(75),
+    ];
+    await vi.advanceTimersByTimeAsync(400);
+    await drag(service, Characteristic.RotationSpeed, [0]);
+    await Promise.all(on);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([0]);
+  });
+
+  it("an on followed by a drag sends only the drag's speed", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent, report } = await pumpFan("percent");
+    await report(0, 60);
+    const before = sent.length;
+    const on = service
+      .getCharacteristic(Characteristic.On)
+      .handleSetRequest(true);
+    await vi.advanceTimersByTimeAsync(400);
+    await drag(service, Characteristic.RotationSpeed, [41, 80]);
+    await on;
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
+  });
+
+  it("a tap to off is sent at once, even after a slider change", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent } = await pumpFan("percent");
+    const before = sent.length;
+    const slider = service
+      .getCharacteristic(Characteristic.RotationSpeed)
+      .handleSetRequest(80);
+    await vi.advanceTimersByTimeAsync(100);
+    const off = service
+      .getCharacteristic(Characteristic.On)
+      .handleSetRequest(false);
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.all([slider, off]);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([0]);
   });
 
   it("off stops the pump; on resumes the last speed, or starts at Low without one", async () => {
