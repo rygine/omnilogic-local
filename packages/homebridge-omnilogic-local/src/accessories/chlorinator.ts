@@ -8,6 +8,7 @@ import {
   logSent,
   type Attach,
   type Handle,
+  type OnAndLevel,
 } from "@/accessories/attach";
 import { clampToRange, type Range } from "@/helpers";
 
@@ -54,17 +55,20 @@ export const attachChlorinator = (
       );
     }),
   );
-  const queueOutput = coalesce(a, async ({ percent = OUTPUT.min }) => {
-    await a.session
-      .write(() =>
-        deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
-      )
-      .catch((e: unknown) => fail(a, e, "output"));
-    if (output !== undefined) {
-      defer(output, percent);
-    }
-    logSent(a, `output ${percent}%`);
-  });
+  const queueOutput = coalesce(
+    a,
+    async ({ percent = OUTPUT.min }: OnAndLevel) => {
+      await a.session
+        .write(() =>
+          deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
+        )
+        .catch((e: unknown) => fail(a, e, "output"));
+      if (output !== undefined) {
+        defer(output, percent);
+      }
+      logSent(a, `output ${percent}%`);
+    },
+  );
   output?.onSet((value) => queueOutput({ percent: Number(value) }));
 
   return {

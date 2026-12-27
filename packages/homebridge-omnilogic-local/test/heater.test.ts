@@ -11,7 +11,7 @@ import {
 } from "@/accessories/heater";
 
 import { configXml } from "./fixtures";
-import { attachment, read, recordingLog, set } from "./hap";
+import { attachment, drag, read, recordingLog, set } from "./hap";
 import { readySession, testSession } from "./session";
 
 const metricConfigXml = () =>
@@ -100,6 +100,64 @@ describe("heater thermostat", () => {
       29.4,
       1,
     );
+  });
+
+  it("a drag sends only the set point it ends at", async () => {
+    const { service, sent } = await thermostat();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = sent.length;
+    await drag(service, Characteristic.TargetTemperature, [24, 26, 28]);
+    vi.useRealTimers();
+    expect(sent.slice(before).map((s) => s.params.data)).toEqual([82]);
+  });
+
+  it.each([
+    ["the set point first", ["temperature", "heat"]],
+    ["Heat first", ["heat", "temperature"]],
+  ])(
+    "Heat set together with a set point enables after it, %s",
+    async (_name, order) => {
+      const { service, sent } = await thermostat();
+      const before = sent.length;
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const sets = order.map((x) =>
+        x === "heat"
+          ? service
+              .getCharacteristic(Characteristic.TargetHeatingCoolingState)
+              .handleSetRequest(1)
+          : service
+              .getCharacteristic(Characteristic.TargetTemperature)
+              .handleSetRequest(24),
+      );
+      await Promise.all(sets);
+      await vi.advanceTimersByTimeAsync(1000);
+      vi.useRealTimers();
+      expect(sent.slice(before).map((s) => [s.name, s.params.data])).toEqual([
+        ["SetUIHeaterCmd", 75],
+        ["SetHeaterEnable", 1],
+      ]);
+    },
+  );
+
+  it("Heat is refused when the set point waiting before it fails", async () => {
+    const { service, sent, omni } = await thermostat();
+    const before = sent.length;
+    const command = omni.command.bind(omni);
+    vi.spyOn(omni, "command").mockImplementation(
+      (...args: Parameters<typeof command>) =>
+        args[0] === "SetUIHeaterCmd"
+          ? Promise.reject(new OmniTimeoutError("no reply"))
+          : command(...args),
+    );
+    await service
+      .getCharacteristic(Characteristic.TargetTemperature)
+      .handleSetRequest(24);
+    await expect(
+      service
+        .getCharacteristic(Characteristic.TargetHeatingCoolingState)
+        .handleSetRequest(1),
+    ).rejects.toBeDefined();
+    expect(sent.slice(before)).toEqual([]);
   });
 
   it("clamps a set point outside the range", async () => {

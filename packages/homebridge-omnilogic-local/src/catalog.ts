@@ -130,14 +130,15 @@ const fanSummary = (eq: Exposable, o: Options) => {
     : `slider snaps to ${presetList(p).toLowerCase()}`;
 };
 const fanNote = (eq: Exposable, o: Options) => {
+  const atZero = `At 0%, the slider turns ${eq.kind === "spillover" ? "spillover" : "the pump"} off.`;
   const r = speedRange(eq);
   const p = sliderPresets(eq, o);
   if (p === undefined) {
-    return `The slider moves to any percent, held to the pump's minimum and maximum speed in the controller's configuration: ${r.min}% to ${r.max}%.`;
+    return `The slider moves to any percent, held to the pump's minimum and maximum speed in the controller's configuration: ${r.min}% to ${r.max}%. ${atZero}`;
   }
   return eq.speedType === "dual"
-    ? `This pump runs at two speeds, so the slider snaps to ${presetList(p)}.`
-    : `The slider snaps to the presets in the controller's configuration: ${presetList(p)}.`;
+    ? `This pump runs at two speeds, so the slider snaps to ${presetList(p)}. ${atZero}`
+    : `The slider snaps to the presets in the controller's configuration: ${presetList(p)}. ${atZero}`;
 };
 const switchNote = (eq: Exposable) =>
   eq.speedType === "single"

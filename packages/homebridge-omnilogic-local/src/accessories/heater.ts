@@ -1,4 +1,5 @@
 import {
+  coalesce,
   defer,
   deviceOf,
   enableHeater,
@@ -81,12 +82,32 @@ export const attachHeaterThermostat = (
   // allow readings below freezing
   water.setProps({ minValue: -40 });
 
+  // the set point in °F not sent yet
+  let waitingSetPoint: number | undefined;
+  const sendSetPoint = async () => {
+    const degrees = waitingSetPoint;
+    if (degrees === undefined) {
+      return;
+    }
+    waitingSetPoint = undefined;
+    await a.session
+      .write(() => heater().setSetPoint(degrees))
+      .catch((e: unknown) => fail(a, e, "set point"));
+    defer(setPoint, toCelsius(degrees));
+    logSent(a, `set point ${degrees}°F`);
+  };
+
   target.onSet(
     guard(a, async (value) => {
       const h = heater();
       const wanted = modes.find((m) => m.target === Number(value));
       const on = wanted !== undefined;
       const arming = timer.sending(on, h.enabled);
+      if (on) {
+        // HomeKit may set the mode just before the set point
+        await new Promise((resolve) => setImmediate(resolve));
+        await sendSetPoint();
+      }
       await a.session
         .write(async () => {
           if (cools && wanted !== undefined && h.mode !== wanted.label) {
@@ -104,17 +125,15 @@ export const attachHeaterThermostat = (
       );
     }),
   );
-  setPoint.onSet(
-    guard(a, async (value) => {
-      const h = heater();
-      const degrees = clampToRange(fromCelsius(Number(value)), range);
-      await a.session
-        .write(() => h.setSetPoint(degrees))
-        .catch((e: unknown) => fail(a, e, "set point"));
-      defer(setPoint, toCelsius(degrees));
-      logSent(a, `set point ${degrees}°F`);
-    }),
+  const queueSetPoint = coalesce<{ on?: boolean; celsius: number }>(
+    a,
+    sendSetPoint,
   );
+  setPoint.onSet((value) => {
+    const celsius = Number(value);
+    waitingSetPoint = clampToRange(fromCelsius(celsius), range);
+    return queueSetPoint({ celsius });
+  });
 
   return {
     update: () => {

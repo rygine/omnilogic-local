@@ -18,6 +18,7 @@ import {
   startWindow,
   type Attach,
   type Handle,
+  type OnAndLevel,
 } from "@/accessories/attach";
 import {
   clampToRange,
@@ -67,7 +68,7 @@ const fanQueue = (
   send: (percent: number) => Promise<void>,
   start: () => Promise<void>,
 ) =>
-  coalesce(a, ({ on, percent }) => {
+  coalesce(a, ({ on, percent }: OnAndLevel) => {
     if (on === false || (percent === 0 && on !== true)) {
       return send(0);
     }

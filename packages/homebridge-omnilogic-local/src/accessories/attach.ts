@@ -213,15 +213,15 @@ export type OnAndLevel = { on?: boolean; percent?: number };
 const SLIDER_REST_MS = 1000;
 
 // sends one slider drag as one command, a tap to off at once
-export const coalesce = (
+export const coalesce = <P extends { on?: boolean }>(
   a: Attach,
-  apply: (part: OnAndLevel) => Promise<void>,
+  apply: (part: P) => Promise<void>,
   onWaitMs = SLIDER_REST_MS,
-): ((part: OnAndLevel) => Promise<void>) => {
+): ((part: P) => Promise<void>) => {
   const send = guard(a, apply);
   // the values HomeKit sets together
-  let write: OnAndLevel | null = null;
-  let pendingPart: OnAndLevel = {};
+  let write: P | null = null;
+  let pendingPart: P | null = null;
   let waitingCallers: { resolve: () => void; reject: (e: unknown) => void }[] =
     [];
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -230,7 +230,10 @@ export const coalesce = (
 
   const flush = () => {
     const p = pendingPart;
-    pendingPart = {};
+    pendingPart = null;
+    if (p === null) {
+      return;
+    }
     const settlingCallers = waitingCallers;
     waitingCallers = [];
     lastSend = lastSend
@@ -252,22 +255,22 @@ export const coalesce = (
         waitingCallers = [];
       }
       write = { ...write, ...part };
+      const { on, ...levels } = write;
+      const hasLevel = Object.keys(levels).length > 0;
       // a new level outranks an earlier on or off
-      pendingPart =
-        write.percent === undefined ? { ...pendingPart, ...write } : write;
+      if (hasLevel) {
+        delete pendingPart?.on;
+      }
+      pendingPart = { ...pendingPart, ...write };
       waitingCallers.push({ resolve, reject });
-      if (write.percent !== undefined) {
+      if (hasLevel) {
         // the Home app holds a drag's next value until this one is answered
         waitingCallers.forEach((w) => w.resolve());
       }
       clearTimeout(timer);
       timer = setTimeout(
         flush,
-        write.percent !== undefined
-          ? SLIDER_REST_MS
-          : write.on === false
-            ? 0
-            : onWaitMs,
+        hasLevel ? SLIDER_REST_MS : on === false ? 0 : onWaitMs,
       );
     });
 };

@@ -92,11 +92,62 @@ describe("light", () => {
     const { service, handle, sent, session } = await light();
     await set(service, Characteristic.On, true);
     const before = sent.length;
-    await expect(set(service, Characteristic.Hue, 240)).rejects.toBeDefined();
+    await set(service, Characteristic.Hue, 240);
     expect(sent.length).toBe(before);
     await session.refresh();
     handle.update();
     await set(service, Characteristic.On, false);
+    expect(sent.length).toBe(before + 1);
+  });
+
+  it("a color drag sends only the color it ends at", async () => {
+    const { service, sent } = await light((t) => {
+      t.telemetry.colorLogicLights[0]!.currentShow = 1;
+    });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = sent.length;
+    await drag(service, Characteristic.Hue, [200, 120, 0]);
+    vi.useRealTimers();
+    expect(sent.slice(before)).toHaveLength(1);
+    expect(read(service, Characteristic.Hue)).toBe(0);
+  });
+
+  it("a brightness drag right after a color sends both as one command", async () => {
+    const { service, sent } = await light(
+      undefined,
+      undefined,
+      omniDirectConfigXml,
+    );
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = sent.length;
+    await Promise.all([
+      service.getCharacteristic(Characteristic.Hue).handleSetRequest(235),
+      service.getCharacteristic(Characteristic.Saturation).handleSetRequest(90),
+    ]);
+    await vi.advanceTimersByTimeAsync(400);
+    await drag(service, Characteristic.Brightness, [80, 60, 40]);
+    vi.useRealTimers();
+    expect(sent.slice(before)).toMatchObject([
+      { name: "SetStandAloneLightShow", params: { data: 1, field1a: 1 } },
+    ]);
+  });
+
+  it("an off drops a color still waiting and is sent at once", async () => {
+    const { service, sent } = await light();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const before = sent.length;
+    await service.getCharacteristic(Characteristic.Hue).handleSetRequest(240);
+    await vi.advanceTimersByTimeAsync(400);
+    const off = service
+      .getCharacteristic(Characteristic.On)
+      .handleSetRequest(false);
+    await vi.advanceTimersByTimeAsync(0);
+    await off;
+    expect(sent.slice(before)).toMatchObject([
+      { name: "SetUIEquipmentCmd", params: { isOn: 0 } },
+    ]);
+    await vi.advanceTimersByTimeAsync(2000);
+    vi.useRealTimers();
     expect(sent.length).toBe(before + 1);
   });
 
@@ -117,7 +168,7 @@ describe("light", () => {
     telemetry.colorLogicLights[0]!.lightState = 6;
     const hueSet = set(service, Characteristic.Hue, 235);
     const satSet = set(service, Characteristic.Saturation, 90);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1000);
     await Promise.all([hueSet, satSet]);
     // Deep Blue Sea is show 1 on a UCL light
     expect(sent.at(-1)).toMatchObject({
@@ -145,7 +196,7 @@ describe("light", () => {
     expect(read(service, Characteristic.Brightness)).toBe(60);
 
     const brightnessSet = set(service, Characteristic.Brightness, 80);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1000);
     await brightnessSet;
     expect(sent.at(-1)).toMatchObject({
       name: "SetStandAloneLightShow",
@@ -156,7 +207,7 @@ describe("light", () => {
 
     const hueSet = set(service, Characteristic.Hue, 235);
     const satSet = set(service, Characteristic.Saturation, 90);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1000);
     await Promise.all([hueSet, satSet]);
     expect(sent.at(-1)?.params).toMatchObject({
       data: 1,
@@ -172,7 +223,7 @@ describe("light", () => {
     const before = sent.length;
     const onSet = set(service, Characteristic.On, true);
     const brightnessSet = set(service, Characteristic.Brightness, 40);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1000);
     await Promise.all([onSet, brightnessSet]);
     expect(sent.length).toBe(before + 1);
     expect(sent.at(-1)).toMatchObject({
@@ -398,8 +449,8 @@ it("a color after the light leaves the controller is logged and reverts the tile
   const service = new Service.Lightbulb("Pool Light");
   attachLight(attachment(service, t.session, log), { lightId: 8 });
   vi.spyOn(t.omni.backyard, "bodies", "get").mockReturnValue([]);
-  await expect(set(service, Characteristic.Hue, 240)).rejects.toBeDefined();
-  expect(lines.at(-1)).toBe(
+  await set(service, Characteristic.Hue, 240);
+  expect(lines).toEqual([
     "Pool Light failed, the tile reverts: Error: no light 8",
-  );
+  ]);
 });

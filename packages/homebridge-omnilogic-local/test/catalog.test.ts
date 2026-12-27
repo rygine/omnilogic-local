@@ -123,10 +123,15 @@ describe("catalog", () => {
 
   it("explains a fan's slider with the pump's own presets or range", () => {
     expect(CATALOG.filterFan.note!(filter, {})).toBe(
-      "The slider snaps to the presets in the controller's configuration: Low 58%, Medium 80%, and High 100%.",
+      "The slider snaps to the presets in the controller's configuration: Low 58%, Medium 80%, and High 100%. At 0%, the slider turns the pump off.",
     );
-    expect(CATALOG.spilloverFan.note!(filter, { fanSpeed: "percent" })).toBe(
-      "The slider moves to any percent, held to the pump's minimum and maximum speed in the controller's configuration: 58% to 100%.",
+    expect(
+      CATALOG.spilloverFan.note!(
+        { ...filter, kind: "spillover" },
+        { fanSpeed: "percent" },
+      ),
+    ).toBe(
+      "The slider moves to any percent, held to the pump's minimum and maximum speed in the controller's configuration: 58% to 100%. At 0%, the slider turns spillover off.",
     );
     expect(CATALOG.filterSwitch.note!(filter, {})).toBe("");
   });
@@ -139,7 +144,7 @@ describe("catalog", () => {
     };
     expect(fittingTypes(dual)).toEqual(["filterFan", "filterSwitch"]);
     expect(CATALOG.filterFan.note!(dual, {})).toBe(
-      "This pump runs at two speeds, so the slider snaps to Low 50% and High 100%.",
+      "This pump runs at two speeds, so the slider snaps to Low 50% and High 100%. At 0%, the slider turns the pump off.",
     );
     expect(CATALOG.filterFan.summary(dual, {})).toBe(
       "slider snaps to low 50% and high 100%",

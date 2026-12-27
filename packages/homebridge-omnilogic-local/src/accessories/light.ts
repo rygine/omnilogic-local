@@ -19,8 +19,8 @@ import {
 } from "@/accessories/attach";
 import { colorForShow, showForColor, type HsColor } from "@/colors";
 
-// the wait after the last change from HomeKit before sending all changes as one command
-const DEBOUNCE_MS = 200;
+// the wait before an on is sent
+const ON_WAIT_MS = 200;
 
 export const attachLight = (
   a: Attach,
@@ -40,11 +40,6 @@ export const attachLight = (
   const hue = a.service.getCharacteristic(Characteristic.Hue);
   const saturation = a.service.getCharacteristic(Characteristic.Saturation);
   let lastColor: HsColor = { hue: 0, saturation: 0 };
-  // values waiting for the next write
-  let pending: Partial<HsColor> & { brightness?: number; on?: true } = {};
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  // callers waiting on the next write
-  let waiting: { resolve: () => void; reject: (e: unknown) => void }[] = [];
 
   const sender = lightSender(a, opts.lightId);
   // resolves once the controller acknowledges, with no re-read
@@ -69,9 +64,15 @@ export const attachLight = (
       ? countdownParams(opts.offAfter)
       : {};
 
-  const apply = async () => {
-    const p = pending;
-    pending = {};
+  const apply = async (
+    p: Partial<HsColor> & { on?: boolean; brightness?: number },
+  ) => {
+    if (p.on === false) {
+      await send("SetUIEquipmentCmd", { isOn: 0 }, "power");
+      on.updateValue(false);
+      logSent(a, "off");
+      return;
+    }
     const wasOff = !light().isOn;
     const colored = p.hue !== undefined || p.saturation !== undefined;
     const color = {
@@ -114,51 +115,13 @@ export const attachLight = (
     }
   };
 
-  // each change resolves once the command carrying it is sent
-  const queue = (part: typeof pending): Promise<void> =>
-    new Promise((resolve, reject) => {
-      pending = { ...pending, ...part };
-      waiting.push({ resolve, reject });
-      if (timer !== null) {
-        clearTimeout(timer);
-      }
-      timer = setTimeout(() => {
-        timer = null;
-        const settling = waiting;
-        waiting = [];
-        apply().then(
-          () => settling.forEach((w) => w.resolve()),
-          (e: unknown) => settling.forEach((w) => w.reject(e)),
-        );
-      }, DEBOUNCE_MS);
-    });
-
-  on.onSet(
-    guard(a, async (value) => {
-      if (value === true) {
-        return queue({ on: true });
-      }
-      // an off goes out at once, never gathered with other values
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      pending = {};
-      const dropped = waiting;
-      waiting = [];
-      dropped.forEach((w) => w.resolve());
-      await send("SetUIEquipmentCmd", { isOn: 0 }, "power");
-      on.updateValue(false);
-      logSent(a, "off");
-    }),
+  const queue = coalesce(a, apply, ON_WAIT_MS);
+  on.onSet((value) => queue({ on: value === true }));
+  brightness?.onSet((value) =>
+    queue({ brightness: Math.round(Number(value) / 20) * 20 }),
   );
-  brightness?.onSet(
-    guard(a, (value) =>
-      queue({ brightness: Math.round(Number(value) / 20) * 20 }),
-    ),
-  );
-  hue.onSet(guard(a, (value) => queue({ hue: Number(value) })));
-  saturation.onSet(guard(a, (value) => queue({ saturation: Number(value) })));
+  hue.onSet((value) => queue({ hue: Number(value) }));
+  saturation.onSet((value) => queue({ saturation: Number(value) }));
 
   return {
     update: () => {
