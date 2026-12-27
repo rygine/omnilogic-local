@@ -54,7 +54,7 @@ export const attachChlorinator = (
       );
     }),
   );
-  const queueOutput = coalesce(async ({ percent = OUTPUT.min }) => {
+  const queueOutput = coalesce(a, async ({ percent = OUTPUT.min }) => {
     await a.session
       .write(() =>
         deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
@@ -65,7 +65,7 @@ export const attachChlorinator = (
     }
     logSent(a, `output ${percent}%`);
   });
-  output?.onSet(guard(a, (value) => queueOutput({ percent: Number(value) })));
+  output?.onSet((value) => queueOutput({ percent: Number(value) }));
 
   return {
     update: () => {

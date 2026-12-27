@@ -251,22 +251,54 @@ describe("filter fan", () => {
     handle.update();
     expect(read(service, Characteristic.On)).toBe(true);
     const before = sent.length;
-    await expect(
-      set(service, Characteristic.RotationSpeed, 80),
-    ).rejects.toBeDefined();
+    await set(service, Characteristic.RotationSpeed, 80);
     telemetry.filters[0]!.filterState = 1;
     telemetry.filters[0]!.filterSpeed = 58;
     await session.refresh();
     handle.update();
     // the fixture's pool primes for 120 s
     await vi.advanceTimersByTimeAsync(100_000);
-    await expect(
-      set(service, Characteristic.RotationSpeed, 80),
-    ).rejects.toBeDefined();
+    await set(service, Characteristic.RotationSpeed, 80);
     expect(sent.length).toBe(before);
     await vi.advanceTimersByTimeAsync(50_000);
     await set(service, Characteristic.RotationSpeed, 80);
     expect(sent.length).toBe(before + 1);
+  });
+
+  it("a speed refused while the pump primes gives way to the speed it was started at", async () => {
+    const { service, handle, telemetry, session } = await filterFan("percent");
+    telemetry.filters[0]!.filterState = 0;
+    telemetry.filters[0]!.filterSpeed = 0;
+    await session.refresh();
+    handle.update();
+    await set(service, Characteristic.RotationSpeed, 60);
+    telemetry.filters[0]!.filterState = 2;
+    await session.refresh();
+    handle.update();
+    await set(service, Characteristic.RotationSpeed, 95);
+    handle.update();
+    expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+  });
+
+  it("a slider moved again while its start is being sent is refused once the pump primes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const { service, sent, telemetry, session, omni } =
+      await filterFan("percent");
+    telemetry.filters[0]!.filterState = 0;
+    telemetry.filters[0]!.filterSpeed = 0;
+    await session.refresh();
+    const before = sent.length;
+    const command = omni.command.bind(omni) as (...args: unknown[]) => unknown;
+    // a slow controller
+    vi.spyOn(omni, "command").mockImplementation(async (...args: unknown[]) => {
+      const reply = await command(...args);
+      await new Promise((r) => setTimeout(r, 3000));
+      return reply;
+    });
+    await set(service, Characteristic.RotationSpeed, 60);
+    await set(service, Characteristic.RotationSpeed, 80);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([60]);
   });
 
   it("a started pump shows on until the controller reports it priming or running", async () => {
@@ -333,9 +365,7 @@ describe("filter fan", () => {
     handle.update();
     await set(service, Characteristic.On, true);
     const before = sent.length;
-    await expect(
-      set(service, Characteristic.RotationSpeed, 100),
-    ).rejects.toBeDefined();
+    await set(service, Characteristic.RotationSpeed, 100);
     expect(sent.length).toBe(before);
     await vi.advanceTimersByTimeAsync(150_000);
     await set(service, Characteristic.RotationSpeed, 100);
@@ -448,8 +478,9 @@ describe("aux pump fan", () => {
     const row = t.telemetry.pumps[0]!;
     row.systemId = 7;
     await t.session.refresh();
+    const { lines, log } = recordingLog();
     const service = new Service.Fan("Pool Jet");
-    const handle = attachPumpFan(attachment(service, t.session), {
+    const handle = attachPumpFan(attachment(service, t.session, log), {
       pumpId: 7,
       speedMode,
     });
@@ -460,7 +491,7 @@ describe("aux pump fan", () => {
       await t.session.refresh();
       handle.update();
     };
-    return { ...t, service, report };
+    return { ...t, service, lines, report };
   };
 
   it("follows the pump, with the slider running from 0 to its maximum", async () => {
@@ -530,6 +561,18 @@ describe("aux pump fan", () => {
     expect(sent.length).toBe(before);
   });
 
+  it("a slider's failed command on a stopped pump is logged once and the next read reverts the tile", async () => {
+    const { service, session, lines, report } = await pumpFan("percent");
+    await report(0, 60);
+    vi.spyOn(session.omni, "command").mockRejectedValueOnce(new Error("no"));
+    await set(service, Characteristic.RotationSpeed, 80);
+    expect(lines).toEqual([
+      "Pool Jet speed failed, the tile reverts: Error: no",
+    ]);
+    await report(0, 60);
+    expect(read(service, Characteristic.RotationSpeed)).toBe(60);
+  });
+
   it("sends one command for On and RotationSpeed in one write", async () => {
     const { service, sent } = await pumpFan("percent");
     const before = sent.length;
@@ -540,15 +583,7 @@ describe("aux pump fan", () => {
     expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([45]);
   });
 
-  it("a short drag sends only the speed it ends at", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
-    const { service, sent } = await pumpFan("percent");
-    const before = sent.length;
-    await drag(service, Characteristic.RotationSpeed, [41, 57, 80]);
-    expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
-  });
-
-  it("a long drag sends only the speed it ends at", async () => {
+  it("a drag sends only the speed it ends at", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     const { service, sent } = await pumpFan("percent");
     const before = sent.length;
@@ -571,9 +606,9 @@ describe("aux pump fan", () => {
         .getCharacteristic(Characteristic.RotationSpeed)
         .handleSetRequest(0),
     ];
+    await Promise.all(off);
     await vi.advanceTimersByTimeAsync(400);
     await drag(service, Characteristic.RotationSpeed, [80]);
-    await Promise.all(off);
     expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([80]);
   });
 
@@ -587,9 +622,9 @@ describe("aux pump fan", () => {
         .getCharacteristic(Characteristic.RotationSpeed)
         .handleSetRequest(75),
     ];
+    await Promise.all(on);
     await vi.advanceTimersByTimeAsync(400);
     await drag(service, Characteristic.RotationSpeed, [0]);
-    await Promise.all(on);
     expect(sent.slice(before).map((s) => s.params.isOn)).toEqual([0]);
   });
 
@@ -836,9 +871,7 @@ describe("spillover", () => {
     t.telemetry.filters[1]!.filterState = 10;
     await t.session.refresh();
     const before = t.sent.length;
-    await expect(
-      set(service, Characteristic.RotationSpeed, 73),
-    ).rejects.toBeDefined();
+    await set(service, Characteristic.RotationSpeed, 73);
     expect(t.sent.length).toBe(before);
   });
 
@@ -856,6 +889,21 @@ describe("spillover", () => {
     expect(read(service, Characteristic.On)).toBe(true);
     expect(read(service, Characteristic.RotationSpeed)).toBe(80);
   });
+});
+
+it("a slider moved after the filter leaves the controller is logged", async () => {
+  const t = await readySession();
+  const { lines, log } = recordingLog();
+  const service = new Service.Fan("Pool Filter Pump");
+  attachFilter(attachment(service, t.session, log), {
+    bodyId: 1,
+    speedMode: "percent",
+  });
+  vi.spyOn(t.omni.backyard, "body").mockReturnValue(undefined);
+  await set(service, Characteristic.RotationSpeed, 80);
+  expect(lines).toEqual([
+    "Pool Filter Pump failed, the tile reverts: Error: no filter on body 1",
+  ]);
 });
 
 it("a tap after the filter leaves the controller is logged and reverts the tile", async () => {

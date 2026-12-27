@@ -54,7 +54,17 @@ After every command, the plugin refreshes from the controller over the next
 minute. A tile then shows what the controller did, even when a valve or a light
 is slow.
 
-A slider sends one command, with the value it ends at, after it stops moving.
+A slider sends one command, with the value it ends at, after it stops moving. If
+that command fails, the log says so, and the tile returns to the controller's
+value at the next refresh.
+
+After you update the plugin, a fan's slider may still stop short of the pump's
+maximum speed. The Home app may still use the slider's old range, and it may
+update on its own. If it does not:
+
+1. Remove the accessory from the Homebridge cache. The accessory loses its room,
+   scenes, and automations in the Home app.
+2. Restart Homebridge. The plugin adds the accessory again.
 
 ### Filter pump
 

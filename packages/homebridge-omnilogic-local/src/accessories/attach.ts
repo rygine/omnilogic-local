@@ -56,8 +56,8 @@ export const fail = (a: Attach, error: unknown, what = ""): never => {
 
 // a handler that logs its errors and reverts the tile
 export const guard =
-  (a: Attach, handler: (value: CharacteristicValue) => Promise<void>) =>
-  async (value: CharacteristicValue): Promise<void> => {
+  <V = CharacteristicValue>(a: Attach, handler: (value: V) => Promise<void>) =>
+  async (value: V): Promise<void> => {
     try {
       await handler(value);
     } catch (e) {
@@ -214,25 +214,31 @@ const SLIDER_REST_MS = 1000;
 
 // sends one slider drag as one command, a tap to off at once
 export const coalesce = (
+  a: Attach,
   apply: (part: OnAndLevel) => Promise<void>,
   onWaitMs = SLIDER_REST_MS,
 ): ((part: OnAndLevel) => Promise<void>) => {
+  const send = guard(a, apply);
   // the values HomeKit sets together
   let write: OnAndLevel | null = null;
   let pendingPart: OnAndLevel = {};
   let waitingCallers: { resolve: () => void; reject: (e: unknown) => void }[] =
     [];
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // resolves once the last command is sent
+  let lastSend = Promise.resolve();
 
   const flush = () => {
     const p = pendingPart;
     pendingPart = {};
     const settlingCallers = waitingCallers;
     waitingCallers = [];
-    apply(p).then(
-      () => settlingCallers.forEach((w) => w.resolve()),
-      (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
-    );
+    lastSend = lastSend
+      .then(() => send(p))
+      .then(
+        () => settlingCallers.forEach((w) => w.resolve()),
+        (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
+      );
   };
 
   return (part) =>
@@ -250,6 +256,10 @@ export const coalesce = (
       pendingPart =
         write.percent === undefined ? { ...pendingPart, ...write } : write;
       waitingCallers.push({ resolve, reject });
+      if (write.percent !== undefined) {
+        // the Home app holds a drag's next value until this one is answered
+        waitingCallers.forEach((w) => w.resolve());
+      }
       clearTimeout(timer);
       timer = setTimeout(
         flush,

@@ -301,12 +301,10 @@ export const attachLightDimmer = (
     );
   };
   // a tap turns the light on at once
-  const queue = coalesce(apply, 0);
-  on.onSet(guard(a, (value) => queue({ on: value === true })));
-  brightness.onSet(
-    guard(a, (value) =>
-      queue({ percent: Math.round(Number(value) / 20) * 20 }),
-    ),
+  const queue = coalesce(a, apply, 0);
+  on.onSet((value) => queue({ on: value === true }));
+  brightness.onSet((value) =>
+    queue({ percent: Math.round(Number(value) / 20) * 20 }),
   );
 
   return {

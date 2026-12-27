@@ -79,20 +79,22 @@ export const set = async (
   await new Promise((r) => setImmediate(r));
 };
 
-// a set every 400 ms, as from a slider being dragged, under fake timers
+// a slider dragged under fake timers, each set made 400 ms after the last one is answered
 export const drag = async (
   service: hapNodeJs.Service,
   characteristic: Kind,
   values: number[],
 ) => {
   const slider = service.getCharacteristic(characteristic);
-  const sets: Promise<unknown>[] = [];
-  for (const value of values) {
-    sets.push(slider.handleSetRequest(value));
-    await vi.advanceTimersByTimeAsync(400);
-  }
-  await vi.advanceTimersByTimeAsync(SETTLED_MS);
-  await Promise.all(sets);
+  const client = (async () => {
+    for (const value of values) {
+      await slider.handleSetRequest(value);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  })();
+  // long enough even when each set is answered only after its command
+  await vi.advanceTimersByTimeAsync(values.length * (SETTLED_MS + 400));
+  await client;
 };
 
 export const read = (service: hapNodeJs.Service, characteristic: Kind) =>
