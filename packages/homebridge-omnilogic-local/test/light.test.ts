@@ -2,6 +2,7 @@ import { Characteristic, Service } from "@homebridge/hap-nodejs";
 import {
   LIGHT_BRIGHTNESS,
   type LightWriteOptions,
+  ReadingUnavailableError,
 } from "@rygine/omnilogic-local-sdk";
 
 import {
@@ -30,6 +31,10 @@ const light = async (
   handle.update();
   return { ...t, service, handle };
 };
+
+// the brightness code the controller takes for a percent
+const codeOf = (percent: number) =>
+  Number(Object.entries(LIGHT_BRIGHTNESS).find(([, p]) => p === percent)?.[0]);
 
 describe("light", () => {
   it("reads off with the current show's color", async () => {
@@ -233,6 +238,87 @@ describe("light", () => {
     vi.useRealTimers();
   });
 
+  it("the brightness slider runs from 0, which turns the light off", async () => {
+    const { service, sent } = await light(
+      undefined,
+      undefined,
+      omniDirectConfigXml,
+    );
+    const { props } = service.getCharacteristic(Characteristic.Brightness);
+    expect([props.minValue, props.maxValue, props.minStep]).toEqual([
+      0, 100, 20,
+    ]);
+    await set(service, Characteristic.Brightness, 0);
+    expect(sent).toMatchObject([
+      { name: "SetUIEquipmentCmd", params: { equipmentId: 8, isOn: 0 } },
+    ]);
+    expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("a brightness above 0 is at least the light's lowest step", async () => {
+    const { service, sent } = await light(
+      undefined,
+      undefined,
+      omniDirectConfigXml,
+    );
+    await set(service, Characteristic.Brightness, 5);
+    expect(sent.at(-1)).toMatchObject({
+      name: "SetStandAloneLightShow",
+      params: { field1a: codeOf(20) },
+    });
+  });
+
+  it("turned on with the slider still at 0 turns the light on", async () => {
+    const { service, sent } = await light(
+      undefined,
+      undefined,
+      omniDirectConfigXml,
+    );
+    await Promise.all([
+      set(service, Characteristic.On, true),
+      set(service, Characteristic.Brightness, 0),
+    ]);
+    expect(sent).toMatchObject([
+      { name: "SetUIEquipmentCmd", params: { equipmentId: 8, isOn: 1 } },
+    ]);
+  });
+
+  it("a color picked right after brightness 0 turns the light on in it", async () => {
+    const { service, sent } = await light(
+      undefined,
+      undefined,
+      omniDirectConfigXml,
+    );
+    await service
+      .getCharacteristic(Characteristic.Brightness)
+      .handleSetRequest(0);
+    await set(service, Characteristic.Hue, 240);
+    expect(sent.map((s) => s.name)).toEqual(["SetStandAloneLightShow"]);
+    expect(read(service, Characteristic.On)).toBe(true);
+  });
+
+  it("reads off in service mode", async () => {
+    const { service, handle, telemetry, session } = await light((t) => {
+      t.telemetry.colorLogicLights[0]!.lightState = 6;
+    });
+    expect(read(service, Characteristic.On)).toBe(true);
+    telemetry.backyard.state = 2;
+    await session.refresh();
+    expect(() => handle.update()).toThrow(ReadingUnavailableError);
+    expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("a color on a light with no solid show sends nothing", async () => {
+    const { service, sent, omni } = await light();
+    const [poolLight] = omni.backyard.bodies[0]!.lights;
+    const shows = vi
+      .spyOn(poolLight!.constructor.prototype, "shows", "get")
+      .mockReturnValue([]);
+    await set(service, Characteristic.Hue, 240);
+    shows.mockRestore();
+    expect(sent).toEqual([]);
+  });
+
   it("a light without OmniDirect has no brightness", async () => {
     const { service } = await light();
     expect(
@@ -366,10 +452,6 @@ describe("light switch", () => {
   });
 });
 
-// the brightness code the controller takes for a percent
-const codeOf = (percent: number) =>
-  Number(Object.entries(LIGHT_BRIGHTNESS).find(([, p]) => p === percent)?.[0]);
-
 const dimmer = async (offAfter?: number) => {
   const t = testSession({ config: omniDirectConfigXml });
   await t.session.refresh();
@@ -430,6 +512,34 @@ describe("one-color light", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await drag(service, Characteristic.Brightness, [80, 40, 60]);
     expect(sent.map((s) => s.params.field1a)).toEqual([codeOf(60)]);
+  });
+
+  it("the slider runs from 0, which turns the light off", async () => {
+    const { service, sent } = await dimmer();
+    const { props } = service.getCharacteristic(Characteristic.Brightness);
+    expect([props.minValue, props.maxValue, props.minStep]).toEqual([
+      0, 100, 20,
+    ]);
+    await set(service, Characteristic.Brightness, 0);
+    expect(sent).toMatchObject([
+      { name: "SetUIEquipmentCmd", params: { equipmentId: 8, isOn: 0 } },
+    ]);
+    expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("a brightness above 0 is at least the light's lowest step", async () => {
+    const { service, sent } = await dimmer();
+    await set(service, Characteristic.Brightness, 5);
+    expect(sent.at(-1)?.params.field1a).toBe(codeOf(20));
+  });
+
+  it("turned on with the slider still at 0 sends the current brightness", async () => {
+    const { service, sent } = await dimmer();
+    await Promise.all([
+      set(service, Characteristic.On, true),
+      set(service, Characteristic.Brightness, 0),
+    ]);
+    expect(sent.map((s) => s.params.field1a)).toEqual([codeOf(100)]);
   });
 
   it("off sends the light's off", async () => {

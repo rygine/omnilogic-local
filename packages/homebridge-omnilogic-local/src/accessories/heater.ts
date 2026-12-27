@@ -1,6 +1,5 @@
 import {
   coalesce,
-  defer,
   deviceOf,
   enableHeater,
   fail,
@@ -84,16 +83,24 @@ export const attachHeaterThermostat = (
 
   // the set point in °F not sent yet
   let waitingSetPoint: number | undefined;
+  let unsentSetPoints = 0;
   const sendSetPoint = async () => {
     const degrees = waitingSetPoint;
     if (degrees === undefined) {
       return;
     }
     waitingSetPoint = undefined;
+    unsentSetPoints += 1;
     await a.session
       .write(() => heater().setSetPoint(degrees))
-      .catch((e: unknown) => fail(a, e, "set point"));
-    defer(setPoint, toCelsius(degrees));
+      .catch((e: unknown) => fail(a, e, "set point"))
+      .finally(() => {
+        unsentSetPoints -= 1;
+      });
+    // a newer set point stays on the tile
+    if (waitingSetPoint === undefined) {
+      setPoint.updateValue(toCelsius(degrees));
+    }
     logSent(a, `set point ${degrees}°F`);
   };
 
@@ -125,14 +132,14 @@ export const attachHeaterThermostat = (
       );
     }),
   );
-  const queueSetPoint = coalesce<{ on?: boolean; celsius: number }>(
+  const setPointQueue = coalesce<{ on?: boolean; celsius: number }>(
     a,
     sendSetPoint,
   );
   setPoint.onSet((value) => {
     const celsius = Number(value);
     waitingSetPoint = clampToRange(fromCelsius(celsius), range);
-    return queueSetPoint({ celsius });
+    return setPointQueue.set({ celsius });
   });
 
   return {
@@ -174,7 +181,9 @@ export const attachHeaterThermostat = (
             ? Characteristic.CurrentHeatingCoolingState.COOL
             : Characteristic.CurrentHeatingCoolingState.HEAT,
       );
-      setPoint.updateValue(toCelsius(h.setPoint));
+      if (unsentSetPoints === 0) {
+        setPointQueue.show(() => setPoint.updateValue(toCelsius(h.setPoint)));
+      }
     },
   };
 };

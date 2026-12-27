@@ -53,7 +53,7 @@ type Kind = hapNodeJs.WithUUID<new () => hapNodeJs.Characteristic>;
 // how long a slider rests before its value is sent
 const SETTLED_MS = 1000;
 
-// a HomeKit set, its slider settled, then one tick for a deferred update to land
+// a HomeKit set, its slider settled, then one tick to end its write
 export const set = async (
   service: hapNodeJs.Service,
   characteristic: Kind,

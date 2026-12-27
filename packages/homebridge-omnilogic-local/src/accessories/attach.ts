@@ -4,13 +4,7 @@ import {
   type Heater,
   type Pump,
 } from "@rygine/omnilogic-local-sdk";
-import type {
-  Characteristic,
-  CharacteristicValue,
-  HAP,
-  Logging,
-  Service,
-} from "homebridge";
+import type { CharacteristicValue, HAP, Logging, Service } from "homebridge";
 
 import {
   defaultSpeedFor,
@@ -56,15 +50,18 @@ export const fail = (a: Attach, error: unknown, what = ""): never => {
 
 // a handler that logs its errors and reverts the tile
 export const guard =
-  <V = CharacteristicValue>(a: Attach, handler: (value: V) => Promise<void>) =>
-  async (value: V): Promise<void> => {
+  <V = CharacteristicValue, R = void>(
+    a: Attach,
+    handler: (value: V) => Promise<R>,
+  ) =>
+  async (value: V): Promise<R> => {
     try {
-      await handler(value);
+      return await handler(value);
     } catch (e) {
       if (e instanceof a.hap.HapStatusError) {
         throw e;
       }
-      fail(a, e);
+      return fail(a, e);
     }
   };
 
@@ -80,14 +77,6 @@ export const minutes = (n: number): string =>
 // " for 5 minutes" at the end of a log line, empty without a turn-off time
 export const forMinutes = (n: number | undefined): string =>
   n === undefined ? "" : ` for ${minutes(n)}`;
-
-// replaces the value HomeKit sent
-export const defer = (
-  characteristic: Characteristic,
-  value: CharacteristicValue,
-): void => {
-  setImmediate(() => characteristic.updateValue(value));
-};
 
 export const lightOf = (a: Attach, lightId: number) => {
   const { backyard } = a.session.omni;
@@ -209,15 +198,21 @@ export const tempToShow = (
 // the on state and level HomeKit asks for
 export type OnAndLevel = { on?: boolean; percent?: number };
 
+export const turnsOff = ({ on, percent }: OnAndLevel): boolean =>
+  on === false || (percent === 0 && on !== true);
+
+// shows a sent command's values on the tile
+export type ShowSent = () => void;
+
 // how long a slider rests before its value is sent
 const SLIDER_REST_MS = 1000;
 
 // sends one slider drag as one command, a tap to off at once
 export const coalesce = <P extends { on?: boolean }>(
   a: Attach,
-  apply: (part: P) => Promise<void>,
+  apply: (part: P) => Promise<ShowSent | void>,
   onWaitMs = SLIDER_REST_MS,
-): ((part: P) => Promise<void>) => {
+) => {
   const send = guard(a, apply);
   // the values HomeKit sets together
   let write: P | null = null;
@@ -227,6 +222,14 @@ export const coalesce = <P extends { on?: boolean }>(
   let timer: ReturnType<typeof setTimeout> | undefined;
   // resolves once the last command is sent
   let lastSend = Promise.resolve();
+  let unsentCount = 0;
+
+  // moves the tile, unless HomeKit has set a value the controller does not have yet
+  const show = (update: () => void) => {
+    if (pendingPart === null && unsentCount === 0) {
+      update();
+    }
+  };
 
   const flush = () => {
     const p = pendingPart;
@@ -236,16 +239,21 @@ export const coalesce = <P extends { on?: boolean }>(
     }
     const settlingCallers = waitingCallers;
     waitingCallers = [];
+    unsentCount += 1;
     lastSend = lastSend
       .then(() => send(p))
+      .finally(() => {
+        unsentCount -= 1;
+      })
+      .then((showSent) => showSent && show(showSent))
       .then(
         () => settlingCallers.forEach((w) => w.resolve()),
         (e: unknown) => settlingCallers.forEach((w) => w.reject(e)),
       );
   };
 
-  return (part) =>
-    new Promise((resolve, reject) => {
+  const set = (part: P) =>
+    new Promise<void>((resolve, reject) => {
       if (write === null) {
         setImmediate(() => {
           write = null;
@@ -273,6 +281,8 @@ export const coalesce = <P extends { on?: boolean }>(
         hasLevel ? SLIDER_REST_MS : on === false ? 0 : onWaitMs,
       );
     });
+
+  return { set, show };
 };
 
 // a heater's off timer

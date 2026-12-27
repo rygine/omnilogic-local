@@ -55,12 +55,13 @@ minute. A tile then shows what the controller did, even when a valve or a light
 is slow.
 
 A slider, a color, or a thermostat's temperature sends one command, with the
-value it ends at, after it stops moving. If that command fails, the log says so,
-and the tile returns to the controller's value at the next refresh.
+value it ends at, after it stops moving. Until the controller has that value,
+the tile keeps it. If that command fails, the log says so, and the tile returns
+to the controller's value at the next refresh.
 
-After you update the plugin, a fan's slider may still stop short of the pump's
-maximum speed. The Home app may still use the slider's old range, and it may
-update on its own. If it does not:
+After you update the plugin, a slider may still stop short of its maximum. The
+Home app may still use the slider's old range, and it may update on its own. If
+it does not:
 
 1. Remove the accessory from the Homebridge cache. The accessory loses its room,
    scenes, and automations in the Home app.
@@ -164,7 +165,8 @@ A single-speed pump offers only the Switch.
 #### Fan
 
 - **On:** enables the chlorinator.
-- **Slider:** sets the output percentage, 1 to 100.
+- **Slider:** sets the output percentage. If the chlorinator is off, the slider
+  turns it on. At 0, the slider turns the chlorinator off.
 
 #### Switch
 
@@ -222,7 +224,7 @@ brightness.
 - **Color:** snaps to the nearest solid color the light supports. For an
   animated show, use the Switch or **Light (one color)**.
 - **Brightness:** in OmniDirect mode, moves in steps of 20 percent and keeps the
-  show and its speed.
+  show and its speed. At 0, the slider turns the light off.
 
 #### Light (one color)
 
@@ -230,7 +232,8 @@ For a light in OmniDirect mode.
 
 - **On:** turns the light on to the chosen color or show, at the chosen speed
   for a show.
-- **Brightness:** moves in steps of 20 percent and keeps the show.
+- **Brightness:** moves in steps of 20 percent and keeps the show. At 0, the
+  slider turns the light off.
 
 #### Switch
 

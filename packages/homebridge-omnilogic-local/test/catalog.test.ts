@@ -136,6 +136,26 @@ describe("catalog", () => {
     expect(CATALOG.filterSwitch.note!(filter, {})).toBe("");
   });
 
+  it("says a slider at 0% turns a chlorinator or a light off", () => {
+    const omniDirect: Exposable = {
+      ...filter,
+      kind: "light",
+      omniDirect: true,
+    };
+    expect(CATALOG.chlorinatorFan.note!(filter, {})).toBe(
+      "The slider in the Home app sets the output percentage. At 0%, the slider turns the chlorinator off.",
+    );
+    expect(CATALOG.light.note!(omniDirect, {})).toBe(
+      "HomeKit's color picker snaps to the nearest solid color the light supports. Light shows are not available. At 0%, the brightness slider turns the light off.",
+    );
+    expect(CATALOG.light.note!({ ...omniDirect, omniDirect: false }, {})).toBe(
+      "HomeKit's color picker snaps to the nearest solid color the light supports. Light shows are not available.",
+    );
+    expect(CATALOG.lightDimmer.note!(omniDirect, {})).toBe(
+      "The light turns on to this color or show and the slider in the Home app sets its brightness. At 0%, the slider turns the light off.",
+    );
+  });
+
   it("offers a dual-speed pump its two speeds and a single-speed pump only a switch at its maximum", () => {
     const dual: Exposable = {
       ...filter,

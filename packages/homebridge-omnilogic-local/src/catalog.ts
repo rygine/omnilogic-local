@@ -306,7 +306,8 @@ const DEFINITIONS = {
     fits: "chlorinator",
     service: "Fan",
     fields: [],
-    note: () => "The slider in the Home app sets the output percentage.",
+    note: () =>
+      "The slider in the Home app sets the output percentage. At 0%, the slider turns the chlorinator off.",
     summary: () => "slider is the output percentage",
   },
   chlorinatorSwitch: {
@@ -351,8 +352,8 @@ const DEFINITIONS = {
     fits: "light",
     service: "Lightbulb",
     fields: [OFF_TIMER],
-    note: () =>
-      "HomeKit's color picker snaps to the nearest solid color the light supports. Light shows are not available.",
+    note: (eq) =>
+      `HomeKit's color picker snaps to the nearest solid color the light supports. Light shows are not available.${eq.omniDirect ? " At 0%, the brightness slider turns the light off." : ""}`,
     summary: (eq, o) =>
       `color picker${eq.omniDirect ? " and brightness" : ""}${offTail(o)}`,
   },
@@ -395,7 +396,7 @@ const DEFINITIONS = {
     service: "Lightbulb",
     fields: [LIGHT_SHOW, LIGHT_SPEED, OFF_TIMER],
     note: () =>
-      "The light turns on to this color or show and the slider in the Home app sets its brightness.",
+      "The light turns on to this color or show and the slider in the Home app sets its brightness. At 0%, the slider turns the light off.",
     defaultName: (eq, o) => withName(eq, showName(showOf(eq, o) ?? "")),
     summary: (eq, o) => {
       const show = showOf(eq, o);

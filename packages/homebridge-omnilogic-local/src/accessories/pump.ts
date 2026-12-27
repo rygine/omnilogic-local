@@ -7,7 +7,6 @@ import type { Characteristic } from "homebridge";
 
 import {
   coalesce,
-  defer,
   deviceOf,
   fail,
   forMinutes,
@@ -16,9 +15,11 @@ import {
   logSent,
   speedSettings,
   startWindow,
+  turnsOff,
   type Attach,
   type Handle,
   type OnAndLevel,
+  type ShowSent,
 } from "@/accessories/attach";
 import {
   clampToRange,
@@ -51,7 +52,7 @@ const speedSlider = (speed: Characteristic, range: Range) => {
     sent: (percent: number) => {
       lastSpeed = percent;
       if (percent > 0) {
-        defer(speed, percent);
+        speed.updateValue(percent);
       }
     },
     // a stopped pump keeps its last speed, or shows its next start's speed
@@ -65,14 +66,14 @@ const speedSlider = (speed: Characteristic, range: Range) => {
 // one command for a fan's power and slider
 const fanQueue = (
   a: Attach,
-  send: (percent: number) => Promise<void>,
-  start: () => Promise<void>,
+  send: (percent: number) => Promise<ShowSent>,
+  start: () => Promise<ShowSent | void>,
 ) =>
-  coalesce(a, ({ on, percent }: OnAndLevel) => {
-    if (on === false || (percent === 0 && on !== true)) {
+  coalesce(a, (part: OnAndLevel) => {
+    if (turnsOff(part)) {
       return send(0);
     }
-    return percent ? send(percent) : start();
+    return part.percent ? send(part.percent) : start();
   });
 
 const lastOrDefaultSpeed = (
@@ -132,9 +133,11 @@ export const attachFilter = (
     } else if (percent === 0) {
       pumpStart.stopped();
     }
-    on.updateValue(percent > 0);
-    slider?.sent(percent);
     logSent(a, percent > 0 ? `on at ${percent}%` : "off");
+    return () => {
+      on.updateValue(percent > 0);
+      slider?.sent(percent);
+    };
   };
 
   const chosenSpeed =
@@ -149,9 +152,9 @@ export const attachFilter = (
   const start = async () => {
     const filter = deviceOf(a, opts.bodyId, "filter");
     if ((filter.isRunning || filter.isPriming) && !a.session.stopping(pumpId)) {
-      return;
+      return undefined;
     }
-    await send(
+    return send(
       onPercent ??
         (filter.isRunning
           ? targetSpeed(filter.speed)
@@ -161,17 +164,19 @@ export const attachFilter = (
 
   const queue = fanQueue(a, send, start);
 
-  on.onSet((value) => queue({ on: value === true }));
-  speed?.onSet((value) => queue({ percent: targetSpeed(Number(value)) }));
+  on.onSet((value) => queue.set({ on: value === true }));
+  speed?.onSet((value) => queue.set({ percent: targetSpeed(Number(value)) }));
 
   return {
     update: () => {
       const filter = deviceOf(a, opts.bodyId, "filter");
-      on.updateValue(pumpStart.isOn(filter.isRunning || filter.isPriming));
-      slider?.show(
-        filter.isRunning ? filter.speed : 0,
-        lastOrDefaultSpeed(filter, defaultSpeed, targetSpeed),
-      );
+      queue.show(() => {
+        on.updateValue(pumpStart.isOn(filter.isRunning || filter.isPriming));
+        slider?.show(
+          filter.isRunning ? filter.speed : 0,
+          lastOrDefaultSpeed(filter, defaultSpeed, targetSpeed),
+        );
+      });
     },
   };
 };
@@ -216,9 +221,11 @@ export const attachPumpFan = (
         undo?.();
         fail(a, e, "speed");
       });
-    on.updateValue(percent > 0);
-    slider.sent(percent);
     logSent(a, percent > 0 ? `on at ${percent}%` : "off");
+    return () => {
+      on.updateValue(percent > 0);
+      slider.sent(percent);
+    };
   };
 
   const startAt = () => lastOrDefaultSpeed(pump(), defaultSpeed, targetSpeed);
@@ -226,20 +233,22 @@ export const attachPumpFan = (
   const start = async () => {
     const { isRunning, speed: current } = pump();
     if (isRunning && !a.session.stopping(opts.pumpId)) {
-      return;
+      return undefined;
     }
-    await send(isRunning ? targetSpeed(current) : startAt());
+    return send(isRunning ? targetSpeed(current) : startAt());
   };
 
   const queue = fanQueue(a, send, start);
-  on.onSet((value) => queue({ on: value === true }));
-  speed.onSet((value) => queue({ percent: targetSpeed(Number(value)) }));
+  on.onSet((value) => queue.set({ on: value === true }));
+  speed.onSet((value) => queue.set({ percent: targetSpeed(Number(value)) }));
 
   return {
     update: () => {
       const { isRunning, speed: current } = pump();
-      on.updateValue(isRunning);
-      slider.show(isRunning ? current : 0, startAt());
+      queue.show(() => {
+        on.updateValue(isRunning);
+        slider.show(isRunning ? current : 0, startAt());
+      });
     },
   };
 };
@@ -303,12 +312,14 @@ export const attachSpilloverFan = (
 
   const send = async (percent: number) => {
     await pump.send(percent, opts.offAfter);
-    on.updateValue(percent > 0);
-    slider.sent(percent);
     logSent(
       a,
       percent > 0 ? `on at ${percent}%${forMinutes(opts.offAfter)}` : "off",
     );
+    return () => {
+      on.updateValue(percent > 0);
+      slider.sent(percent);
+    };
   };
 
   const startAt = () =>
@@ -321,14 +332,16 @@ export const attachSpilloverFan = (
   const queue = fanQueue(a, send, () =>
     send(spilloverSpeed(a, opts.bodyId) || startAt()),
   );
-  on.onSet((value) => queue({ on: value === true }));
-  speed.onSet((value) => queue({ percent: targetSpeed(Number(value)) }));
+  on.onSet((value) => queue.set({ on: value === true }));
+  speed.onSet((value) => queue.set({ percent: targetSpeed(Number(value)) }));
 
   return {
     update: () => {
       const current = spilloverSpeed(a, opts.bodyId);
-      on.updateValue(pump.isOn(current));
-      slider.show(current, startAt());
+      queue.show(() => {
+        on.updateValue(pump.isOn(current));
+        slider.show(current, startAt());
+      });
     },
   };
 };

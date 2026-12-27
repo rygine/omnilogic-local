@@ -1,11 +1,10 @@
 import {
   coalesce,
-  defer,
   deviceOf,
   fail,
-  guard,
   label,
   logSent,
+  turnsOff,
   type Attach,
   type Handle,
   type OnAndLevel,
@@ -23,7 +22,8 @@ export const attachChlorinator = (
   const output = opts.asSwitch
     ? undefined
     : a.service.getCharacteristic(Characteristic.RotationSpeed);
-  output?.setProps({ minValue: OUTPUT.min, maxValue: OUTPUT.max, minStep: 1 });
+  // 0 turns the chlorinator off
+  output?.setProps({ minValue: 0, maxValue: OUTPUT.max, minStep: 1 });
   // the alert and error text the cell last reported
   let lastAlert = "None";
   let lastError = "None";
@@ -32,50 +32,46 @@ export const attachChlorinator = (
       ? undefined
       : clampToRange(opts.onPercent, OUTPUT);
 
-  on.onSet(
-    guard(a, async (value) => {
-      const c = deviceOf(a, opts.bodyId, "chlorinator");
-      const turningOn = value === true;
-      await a.session.write(async () => {
+  const apply = async (part: OnAndLevel) => {
+    const c = deviceOf(a, opts.bodyId, "chlorinator");
+    const turningOn = !turnsOff(part);
+    const slidPercent = turningOn ? part.percent || undefined : undefined;
+    const percent = slidPercent ?? onPercent;
+    await a.session
+      .write(async () => {
         if (
           turningOn &&
-          onPercent !== undefined &&
-          c.state.timedPercent !== onPercent
+          percent !== undefined &&
+          (slidPercent !== undefined || c.state.timedPercent !== percent)
         ) {
-          await c.setTimedPercent(onPercent);
+          await c.setTimedPercent(percent);
         }
         await c.setEnabled(turningOn);
-      });
-      on.updateValue(turningOn);
-      logSent(
-        a,
-        turningOn
-          ? `on${onPercent === undefined ? "" : ` at ${onPercent}%`}`
-          : "off",
+      })
+      .catch((e: unknown) =>
+        fail(a, e, slidPercent === undefined ? "" : "output"),
       );
-    }),
-  );
-  const queueOutput = coalesce(
-    a,
-    async ({ percent = OUTPUT.min }: OnAndLevel) => {
-      await a.session
-        .write(() =>
-          deviceOf(a, opts.bodyId, "chlorinator").setTimedPercent(percent),
-        )
-        .catch((e: unknown) => fail(a, e, "output"));
-      if (output !== undefined) {
-        defer(output, percent);
+    const onAt = percent === undefined ? "on" : `on at ${percent}%`;
+    logSent(a, turningOn ? onAt : "off");
+    return () => {
+      on.updateValue(turningOn);
+      if (slidPercent !== undefined) {
+        output?.updateValue(slidPercent);
       }
-      logSent(a, `output ${percent}%`);
-    },
-  );
-  output?.onSet((value) => queueOutput({ percent: Number(value) }));
+    };
+  };
+  // a tap turns the chlorinator on at once
+  const queue = coalesce(a, apply, 0);
+  on.onSet((value) => queue.set({ on: value === true }));
+  output?.onSet((value) => queue.set({ percent: Number(value) }));
 
   return {
     update: () => {
       const c = deviceOf(a, opts.bodyId, "chlorinator");
-      output?.updateValue(clampToRange(c.state.timedPercent, OUTPUT));
-      on.updateValue(c.enabled);
+      queue.show(() => {
+        output?.updateValue(clampToRange(c.state.timedPercent, OUTPUT));
+        on.updateValue(c.enabled);
+      });
       const alert = c.alert;
       if (alert !== lastAlert) {
         lastAlert = alert;

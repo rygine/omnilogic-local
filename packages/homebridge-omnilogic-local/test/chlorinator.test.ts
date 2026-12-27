@@ -35,24 +35,69 @@ describe("chlorinator fan", () => {
     expect(read(service, Characteristic.RotationSpeed)).toBe(55);
   });
 
-  it("writes the slider as the output percent and on as the enable", async () => {
+  it("the slider sets the output percent and turns the chlorinator on", async () => {
     const { service, sent, lines } = await chlorinator();
     await set(service, Characteristic.RotationSpeed, 40);
-    await set(service, Characteristic.On, true);
-    await set(service, Characteristic.On, false);
     expect(sent).toEqual([
       {
         name: "SetCHLORTimePercent",
         params: { poolId: 1, equipmentId: 6, data: 40 },
       },
       { name: "SetCHLOREnable", params: { poolId: 1, data: 1 } },
+    ]);
+    expect(read(service, Characteristic.On)).toBe(true);
+    expect(lines).toEqual(["Pool Chlorinator: on at 40%"]);
+  });
+
+  it("the slider turns on a chlorinator turned off since the last read", async () => {
+    const { service, sent, telemetry, session } = await chlorinator();
+    telemetry.chlorinators[0]!.enable = 1;
+    await session.refresh();
+    await set(service, Characteristic.RotationSpeed, 50);
+    expect(sent.map((s) => [s.name, s.params.data])).toEqual([
+      ["SetCHLORTimePercent", 50],
+      ["SetCHLOREnable", 1],
+    ]);
+  });
+
+  it("on and off send only the enable", async () => {
+    const { service, sent, lines } = await chlorinator();
+    await set(service, Characteristic.On, true);
+    await set(service, Characteristic.On, false);
+    expect(sent).toEqual([
+      { name: "SetCHLOREnable", params: { poolId: 1, data: 1 } },
       { name: "SetCHLOREnable", params: { poolId: 1, data: 0 } },
     ]);
-    expect(lines).toEqual([
-      "Pool Chlorinator: output 40%",
-      "Pool Chlorinator: on",
-      "Pool Chlorinator: off",
+    expect(lines).toEqual(["Pool Chlorinator: on", "Pool Chlorinator: off"]);
+  });
+
+  it("the slider runs from 0, which turns the chlorinator off", async () => {
+    const { service, sent, telemetry, session } = await chlorinator();
+    telemetry.chlorinators[0]!.enable = 1;
+    await session.refresh();
+    expect(
+      service.getCharacteristic(Characteristic.RotationSpeed).props.minValue,
+    ).toBe(0);
+    await set(service, Characteristic.RotationSpeed, 0);
+    expect(sent.map((s) => [s.name, s.params.data])).toEqual([
+      ["SetCHLOREnable", 0],
     ]);
+    expect(read(service, Characteristic.On)).toBe(false);
+  });
+
+  it("an off right after a slider change sends only the off and keeps the output on the tile", async () => {
+    const { service, sent } = await chlorinator();
+    const speed = service.getCharacteristic(Characteristic.RotationSpeed);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await speed.handleSetRequest(50);
+    const pushed: unknown[] = [];
+    speed.on("change", (c) => pushed.push(c.newValue));
+    await set(service, Characteristic.On, false);
+    vi.useRealTimers();
+    expect(sent.map((s) => [s.name, s.params.data])).toEqual([
+      ["SetCHLOREnable", 0],
+    ]);
+    expect(pushed).toEqual([]);
   });
 });
 
@@ -60,7 +105,10 @@ it("the chlorinator slider sends only the output it ends at", async () => {
   const { service, sent } = await chlorinator();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   await drag(service, Characteristic.RotationSpeed, [30, 40, 50]);
-  expect(sent.map((s) => s.params.data)).toEqual([50]);
+  expect(sent.map((s) => [s.name, s.params.data])).toEqual([
+    ["SetCHLORTimePercent", 50],
+    ["SetCHLOREnable", 1],
+  ]);
 });
 
 describe("chlorinator switch", () => {
