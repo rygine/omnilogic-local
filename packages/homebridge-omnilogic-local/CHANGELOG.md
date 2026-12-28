@@ -3,31 +3,23 @@
 All notable changes to this project are recorded here, and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## 1.2.0-beta.3
+## 1.2.0
 
-- Fixed a slider sending several commands during one drag
-- Changed a light's color and a thermostat's temperature to send one command
-  after the last change
+- Added a fan for auxiliary pumps with more than one speed
+- Changed sliders, light colors, and thermostat temperatures to send only the
+  final value of a drag
 - Changed a failed slider, color, or temperature command to be logged without an
   error in the Home app
-- Fixed a tile moving back to its old value before the new one was sent
 - Changed a light's brightness slider to turn the light off at 0%
 - Changed a chlorinator's slider to turn it off at 0% and on above 0%
 - Added notes to the settings page that a slider at 0% turns its equipment off
+- Fixed a pump fan's tile slider stopping short of the maximum speed
+- Fixed a tile moving back to its old value before the new one was sent
 
 After you update, a slider may still stop short of its maximum. The Home app may
 still use the slider's old range, and it may update on its own. If it does not,
 remove the accessory from the Homebridge cache, then restart Homebridge. The
 accessory loses its room, scenes, and automations in the Home app.
-
-## 1.2.0-beta.2
-
-- Changed sliders to send one command after a drag
-- Fixed a pump fan's tile slider stopping short of the maximum speed
-
-## 1.2.0-beta
-
-- Added a fan for auxiliary pumps with more than one speed
 
 ## 1.1.0
 
